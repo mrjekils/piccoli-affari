@@ -26,9 +26,11 @@ def collect_flyers(get, classify, now):
   city, kw = item
   url = f"https://www.promoqui.it/{city + '/' if city else ''}offerte/{kw}"
   try: raw = get(url)
-  except Exception: return []
+  except Exception as e:
+   errors.append(f'Volantini ({url}): {str(e)[:80]}'); return []
   m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', raw, re.S)
-  if not m: return []
+  if not m:
+   errors.append(f'Volantini ({url}): pagina senza dati ({len(raw)} caratteri)'); return []
   try: res = json.loads(m[1])['props']['pageProps']['apiResources']
   except (ValueError, KeyError): return []
   gibs = ((res.get('flyerGibsData') or {}).get('flyerGibs') or []) + ((res.get('offersTable') or {}).get('flyerGibs') or [])
@@ -70,5 +72,6 @@ def collect_flyers(get, classify, now):
   states.setdefault(r['store'], {'extraction': 'volantino_trascritto', 'accessible': True, 'offersCount': 0})
   states[r['store']]['offersCount'] += 1
  print('Volantini:', len(rows), 'articoli da', len(states), 'catene', flush=True)
+ errors[:] = list(dict.fromkeys(errors))[:5]
  if not rows: errors.append('Volantini: nessuna offerta letta da PromoQui')
  return rows, states, errors
