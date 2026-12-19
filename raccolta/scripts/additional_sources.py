@@ -77,7 +77,7 @@ def collect(get,classify,now,only=None):
    for p in nuxt(page):
     if not p:continue
     name=p.get('fullTitle') or p.get('title','')
-    if not re.search(r'lupilu|bambin|neonat|body|pigiama|joggers|jeggins|leggings|bambola|boxer|felpa|maglia termica|costume.*halloween',name,re.I):continue
+    # Tutto il reparto Bambini e giocattoli è pertinente.
     regions=p.get('regionsPrices') or {};region=next(iter(regions.values()),{})
     price=region.get('currentPrice') or {};card=False
     if not price and region.get('currentLidlPlusPrice'):
