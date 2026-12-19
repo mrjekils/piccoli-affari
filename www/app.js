@@ -24,7 +24,7 @@
   const state = {
     products: [], updatedAt: null, cat: "", q: "", store: "", ch: "", sort: "discount", onlyDeals: false,
     favOnly: false, shown: 0, list: [], fav: new Set(store.get(FAV_KEY, [])),
-    loc: store.get(LOC_KEY, null), radius: 10, kind: "", stores: [], places: null,
+    loc: store.get(LOC_KEY, null), radius: store.get("pa.radius", 10), local: null, all: [], storeSet: null, nearShown: [], kind: "", stores: [], places: null,
   };
 
   // Alcuni testi delle fonti arrivano con la codifica rovinata (es. "TigotÃ ").
@@ -55,10 +55,45 @@
     return { products, updatedAt: catalog.updatedAt || null };
   }
   function apply(data) {
-    state.products = data.products; state.updatedAt = data.updatedAt;
-    state.chains = new Set(data.products.map((p) => p.store));
-    buildTiles(); buildFilters(); if (view === "results") render(); if (view === "nearby" && state.stores.length) renderStores();
-    setStatus();
+    state.all = data.products; state.updatedAt = data.updatedAt;
+    if (state.loc && state.stores.length) matchStores();
+    applyVisible();
+  }
+  // Offerte visibili: con un paese scelto, solo quelle dei negozi presenti in zona (più quelle dei negozi online).
+  function applyVisible() {
+    state.products = state.local ? state.all.filter((p) => p.ch === "online" || state.local.has(p.store)) : state.all;
+    buildTiles(); buildFilters(); if (view === "results") render(); if (view === "nearby") renderStores();
+    setStatus(); placeUI();
+  }
+  const squash = (x) => norm(x).replace(/[^a-z0-9]/g, "");
+  const GENERIC = new Set(["farmacia", "parafarmacia", "supermercato", "market", "minimarket", "alimentari", "tabacchi", "negozio", "store", "discount"]);
+  const same = (a, b) => !!a && !!b && (a === b || (b.length >= 4 && !GENERIC.has(b) && a.includes(b)) || (a.length >= 4 && !GENERIC.has(a) && b.includes(a)));
+  function matchStores() {
+    const names = [...new Set(state.all.filter((p) => p.ch === "fisico").map((p) => p.store))].map((n) => [n, squash(n)]);
+    for (const s of state.stores) {
+      const keys = [squash(s.chain || ""), squash(s.name)];
+      s.offers = names.filter(([, k]) => keys.some((x) => same(k, x))).map(([n]) => n);
+    }
+    state.local = new Set(state.stores.flatMap((s) => s.offers));
+  }
+  let localReq = 0;
+  async function updateLocal() {
+    const id = ++localReq;
+    if (!state.loc) { state.local = null; state.stores = []; applyVisible(); return; }
+    const stores = await loadStores();
+    if (id !== localReq) return;
+    state.stores = stores; matchStores(); applyVisible();
+  }
+  function placeUI() {
+    const has = !!state.loc;
+    $("placeNow").hidden = !has;
+    if (has) { $("placeName").textContent = state.loc.name; $("placeRadius").value = String(state.radius); }
+    const withOff = state.stores.filter((s) => s.offers && s.offers.length).length;
+    $("nearBtn").hidden = !has;
+    if (has) {
+      $("nearBtnTitle").textContent = `Negozi con offerte vicino a ${state.loc.name}`;
+      $("nearBtnSub").textContent = state.stores.length ? `${withOff} ${withOff === 1 ? "negozio" : "negozi"} entro ${state.radius} km` : "Cerco i negozi…";
+    }
   }
   function ago(iso) {
     if (!iso) return "data sconosciuta";
@@ -71,8 +106,10 @@
     return d === 1 ? "ieri" : `${d} giorni fa`;
   }
   function setStatus(error) {
-    const n = state.products.length.toLocaleString("it-IT");
-    $("homeStatus").textContent = error ? `${error} Offerte del ${ago(state.updatedAt)}` : `${n} offerte · aggiornate ${ago(state.updatedAt)}`;
+    const it = (x) => x.toLocaleString("it-IT");
+    const fis = state.products.filter((p) => p.ch === "fisico").length, onl = state.products.length - fis;
+    const txt = state.loc ? `${it(fis)} offerte nei negozi di ${state.loc.name} · ${it(onl)} online` : `${it(state.products.length)} offerte`;
+    $("homeStatus").textContent = error ? `${error} Offerte del ${ago(state.updatedAt)}` : `${txt} · aggiornate ${ago(state.updatedAt)}`;
   }
   async function fetchCatalog() {
     const urls = [CFG.catalogUrl, CFG.bundledCatalog || "catalog.json"].filter(Boolean);
@@ -130,12 +167,18 @@
   /* ---------- Home ---------- */
   function catCounts() {
     const m = new Map();
-    for (const p of state.products) m.set(p.category, (m.get(p.category) || 0) + 1);
+    for (const p of state.products) if (!state.loc || p.ch === "fisico") m.set(p.category, (m.get(p.category) || 0) + 1);
     return [...m].sort((a, b) => b[1] - a[1]);
   }
   function buildTiles() {
     const box = $("catTiles");
-    box.replaceChildren(...catCounts().map(([c, n]) => {
+    const counts = catCounts();
+    if (!counts.length && state.loc && state.all.length) {
+      const p = el("p", "note-empty", `Per ora nessuna offerta nei negozi entro ${state.radius} km da ${state.loc.name}. Aumenta la distanza qui sopra, oppure guarda le offerte dei negozi online.`);
+      const b = el("button", "btn sun", "🌐 Offerte dei negozi online"); b.type = "button"; b.addEventListener("click", () => openResults({ ch: "online" }));
+      box.replaceChildren(p, b); return;
+    }
+    box.replaceChildren(...counts.map(([c, n]) => {
       const [em, col] = CAT_LOOK[c] || ["🎈", "#ff6b57"];
       const b = el("button", "tile"); b.type = "button"; b.style.background = col; b.dataset.cat = c;
       b.append(el("span", "em", em), el("b", null, c), el("small", null, `${n} offerte`));
@@ -167,7 +210,7 @@
     const terms = norm(state.q).split(/\s+/).filter(Boolean);
     const list = state.products.filter((p) =>
       (!state.favOnly || state.fav.has(p.id)) && (!state.cat || p.category === state.cat) &&
-      (!state.store || p.store === state.store) && (!state.ch || p.ch === state.ch) &&
+      (!state.store || p.store === state.store) && (!state.storeSet || state.storeSet.has(p.store)) && (!state.ch || p.ch === state.ch) &&
       (!state.onlyDeals || p.d > 0) && terms.every((t) => p.key.includes(t)));
     const by = {
       discount: (a, b) => b.d - a.d || a.price - b.price, price: (a, b) => a.price - b.price,
@@ -219,7 +262,7 @@
     $("more").hidden = state.shown >= state.list.length;
   }
   function openResults(opts = {}) {
-    Object.assign(state, { cat: "", q: "", store: "", ch: "", onlyDeals: false, favOnly: false }, opts);
+    Object.assign(state, { cat: "", q: "", store: "", storeSet: null, ch: state.loc ? "fisico" : "", onlyDeals: false, favOnly: false }, opts);
     go(state.favOnly ? "preferiti" : "offerte");
   }
 
@@ -243,41 +286,37 @@
   }
   async function showNearby() {
     if (!state.loc) { go("home"); return; }
-    $("nearTitle").textContent = `Vicino a ${state.loc.name}`;
-    $("radius").querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", +c.dataset.r === state.radius));
-    $("nearCount").textContent = "Cerco i negozi…";
-    $("nearList").replaceChildren();
-    state.stores = await loadStores();
+    $("nearTitle").textContent = `Negozi con offerte a ${state.loc.name}`;
+    if (!state.stores.length) { $("nearCount").textContent = "Cerco i negozi…"; $("nearList").replaceChildren(); await updateLocal(); }
     renderStores();
   }
   function renderStores() {
-    const withOffers = (s) => s.chain && state.chains?.has(s.chain);
-    const kinds = new Map();
-    for (const s of state.stores) kinds.set(s.kind, (kinds.get(s.kind) || 0) + 1);
-    const nOff = state.stores.filter(withOffers).length;
-    const chip = (k, label, n) => { const b = el("button", "chip" + (state.kind === k ? " active" : ""), label); b.type = "button"; b.dataset.kind = k; b.append(el("small", null, n)); return b; };
-    $("kinds").replaceChildren(chip("", "Tutti", state.stores.length), ...(nOff ? [chip("@offerte", "⭐ Con offerte nell'app", nOff)] : []),
-      ...[...kinds].sort((a, b) => b[1] - a[1]).map(([k, n]) => chip(k, `${(KIND_LOOK[k] || ["🏪"])[0]} ${k}`, n)));
-    const list = state.stores.filter((s) => !state.kind || (state.kind === "@offerte" ? withOffers(s) : s.kind === state.kind));
-    $("nearCount").textContent = list.length ? `${list.length} negozi entro ${state.radius} km` : `Nessun negozio trovato entro ${state.radius} km: prova ad allargare la distanza.`;
-    $("nearList").replaceChildren(...list.slice(0, 200).map((s) => {
+    if (!state.loc) return;
+    const list = state.stores.filter((s) => s.offers && s.offers.length);
+    const count = (s) => state.products.filter((p) => s.offers.includes(p.store)).length;
+    $("nearCount").textContent = list.length ? `${list.length} negozi con offerte entro ${state.radius} km` : `Nessun negozio con offerte entro ${state.radius} km: aumenta la distanza dalla Home.`;
+    $("nearList").replaceChildren(...list.slice(0, 200).map((s, i) => {
       const [em, bg] = KIND_LOOK[s.kind] || ["🏪", "#efefef"];
       const li = el("li", "st");
       const ico = el("span", "ico", em); ico.style.background = bg; ico.setAttribute("aria-hidden", "true");
       const info = el("div", "info");
       info.append(el("h3", null, s.name), el("p", "addr", [s.kind, s.addr].filter(Boolean).join(" · ")));
       const row = el("div", "row");
+      const n = count(s);
+      const b = el("button", "offers", `Vedi ${n} ${n === 1 ? "offerta" : "offerte"}`); b.type = "button"; b.dataset.i = i; row.append(b);
       const map = el("a", null, "🗺️ Mappa"); map.href = `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`; map.target = "_blank"; map.rel = "noopener noreferrer";
       row.append(map);
-      if (withOffers(s)) { const b = el("button", "offers", `Vedi offerte ${s.chain}`); b.type = "button"; b.dataset.chain = s.chain; row.append(b); }
       row.append(el("span", "dist", s.km < 1 ? `${Math.round(s.km * 1000)} m` : `${s.km.toFixed(1).replace(".", ",")} km`));
       info.append(row); li.append(ico, info);
       return li;
     }));
+    state.nearShown = list;
   }
   function setLocation(loc) {
     const changed = !state.loc || Math.abs(state.loc.lat - loc.lat) + Math.abs(state.loc.lon - loc.lon) > 0.5;
-    state.loc = loc; store.set(LOC_KEY, loc); state.kind = ""; go("vicino");
+    state.loc = loc; store.set(LOC_KEY, loc); state.stores = [];
+    $("cityQ").value = ""; $("cityQ").placeholder = "Cambia paese";
+    updateLocal();
     if (changed) refreshFlyers(true); // offerte dei volantini della nuova zona
   }
 
@@ -331,6 +370,7 @@
     const g = e.target.closest("[data-go]"); if (!g) return;
     const to = g.dataset.go;
     if (to === "home") go("home");
+    else if (to === "vicino") go("vicino");
     else if (to === "fav") { state.favOnly = true; go("preferiti"); }
     else { state.favOnly = false; go("offerte"); }
   });
@@ -378,16 +418,17 @@
   });
   $("cityList").addEventListener("click", (e) => { const li = e.target.closest("li[data-i]"); if (li) pickCity(+li.dataset.i); });
   document.addEventListener("click", (e) => { if (!e.target.closest(".citybox")) $("cityList").hidden = true; });
-  $("radius").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) { state.radius = +b.dataset.r; showNearby(); } });
-  $("kinds").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) { state.kind = b.dataset.kind; renderStores(); } });
-  $("nearList").addEventListener("click", (e) => { const b = e.target.closest(".offers"); if (b) openResults({ store: b.dataset.chain, ch: "fisico" }); });
+  $("placeRadius").addEventListener("change", (e) => { state.radius = +e.target.value; store.set("pa.radius", state.radius); state.stores = []; updateLocal(); });
+  $("placeClear").addEventListener("click", () => { state.loc = null; try { localStorage.removeItem(LOC_KEY); } catch {} $("cityQ").placeholder = "Scrivi il tuo comune"; updateLocal(); });
+  $("nearList").addEventListener("click", (e) => { const b = e.target.closest(".offers"); if (b) { const s = state.nearShown[+b.dataset.i]; openResults({ storeSet: new Set(s.offers), ch: "fisico" }); } });
   window.addEventListener("hashchange", route);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && state.updatedAt) setStatus(); });
 
   /* ---------- Avvio: offerte salvate subito, poi aggiornamento ---------- */
-  if (state.loc) $("cityQ").placeholder = `Scrivi il tuo comune (ultimo: ${state.loc.name})`;
+  if (state.loc) $("cityQ").placeholder = "Cambia paese";
   base = store.get(CACHE_KEY, null);
   if (base) { try { rebuild(); } catch { base = null; } }
   route();
+  if (state.loc) updateLocal();
   refresh();
 }

@@ -21,7 +21,26 @@
       <button id="refresh" class="refresh" type="button" aria-label="Aggiorna le offerte"><span class="icon" aria-hidden="true">↻</span><span class="label">Aggiorna</span></button>
     </div>
     <h1 class="logo">Piccoli <span>Affari</span></h1>
-    <p class="tagline">Le offerte per neonati e bambini, tutte in un posto.</p>
+
+    <div class="place">
+      <label for="cityQ">📍 In quale paese cerchi?</label>
+      <div class="place-row">
+        <div class="citybox">
+          <input id="cityQ" type="search" placeholder="Scrivi il tuo comune" autocomplete="off" aria-label="Comune">
+          <ul id="cityList" class="citylist" role="listbox" hidden></ul>
+        </div>
+        <button id="useGps" class="gps" type="button" aria-label="Usa la mia posizione">🎯 Posizione</button>
+      </div>
+      <div id="placeNow" class="place-now" hidden>
+        <span>Offerte a <b id="placeName"></b> entro</span>
+        <select id="placeRadius" aria-label="Distanza">
+          <option value="5">5 km</option><option value="10">10 km</option><option value="20">20 km</option><option value="40">40 km</option>
+        </select>
+        <button id="placeClear" class="linkbtn" type="button">Tutta Italia</button>
+      </div>
+      <p id="gpsMsg" class="note" role="status"></p>
+    </div>
+
     <form id="homeSearch" class="bigsearch" role="search">
       <label for="homeQ">Cosa vuoi cercare?</label>
       <div class="field">
@@ -32,22 +51,13 @@
   </div>
 
   <div class="wrap">
+    <button id="nearBtn" class="near-btn" type="button" data-go="vicino" hidden>
+      <span class="em" aria-hidden="true">🏬</span>
+      <span><b id="nearBtnTitle">Negozi con offerte vicino a te</b><small id="nearBtnSub"></small></span>
+      <span aria-hidden="true">›</span>
+    </button>
     <h2>Sfoglia per categoria</h2>
     <div id="catTiles" class="tiles"></div>
-
-    <h2>Negozi vicino a te</h2>
-    <div class="near-card">
-      <p>Trova farmacie, negozi per l'infanzia, giocattoli e supermercati nella tua zona.</p>
-      <div class="near-row">
-        <button id="useGps" class="btn sun" type="button">📍 Usa la mia posizione</button>
-        <span class="or">oppure</span>
-        <div class="citybox">
-          <input id="cityQ" type="search" placeholder="Scrivi il tuo comune" autocomplete="off" aria-label="Comune">
-          <ul id="cityList" class="citylist" role="listbox" hidden></ul>
-        </div>
-      </div>
-      <p id="gpsMsg" class="note" role="status"></p>
-    </div>
   </div>
 </section>
 
@@ -97,12 +107,6 @@
       <button class="back" type="button" data-go="home" aria-label="Torna alla home">←</button>
       <h2 id="nearTitle" class="toptitle">Negozi vicini</h2>
     </div>
-    <div id="radius" class="chips" aria-label="Distanza">
-      <button class="chip" data-r="3" type="button">3 km</button>
-      <button class="chip active" data-r="10" type="button">10 km</button>
-      <button class="chip" data-r="25" type="button">25 km</button>
-    </div>
-    <nav id="kinds" class="chips" aria-label="Tipo di negozio"></nav>
   </header>
   <main class="wrap">
     <p id="nearCount" class="count"></p>
