@@ -1,5 +1,7 @@
 """Offerte dai VOLANTINI dei negozi (anche quelli pubblicati solo in PDF), lette da PromoQui,
-che trascrive i prodotti dei volantini con prezzo e date. Solo prodotti per neonati e bambini."""
+che trascrive i prodotti dei volantini con prezzo e date. Solo prodotti per neonati e bambini.
+NOTA: PromoQui blocca i server di GitHub, quindi nelle app la stessa lettura la fa www/flyers.js.
+Questo script resta utile per provarla dal computer."""
 import concurrent.futures, hashlib, html, json, re
 
 KEYWORDS = ['pannolini', 'pannolini-mutandina', 'salviette-umidificate', 'omogeneizzati', 'latte-in-polvere', 'latte-crescita',

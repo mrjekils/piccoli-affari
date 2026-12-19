@@ -1,7 +1,7 @@
 "use strict";
 {
   const CFG = window.PA_CONFIG || {};
-  const CACHE_KEY = "pa.catalog.v1", FAV_KEY = "pa.favorites", LOC_KEY = "pa.location";
+  const CACHE_KEY = "pa.catalog.v1", FAV_KEY = "pa.favorites", LOC_KEY = "pa.location", FLY_KEY = "pa.flyers.v1";
   const PAGE = 48;
   const $ = (id) => document.getElementById(id);
   const store = {
@@ -91,19 +91,38 @@
     }
     throw lastErr;
   }
-  async function refresh() {
+  let base = null, flyers = store.get(FLY_KEY, null);
+  function rebuild() {
+    if (!base) return;
+    const extra = (flyers && flyers.products) || [];
+    apply(prepare({ ...base, products: base.products.concat(extra) }));
+  }
+  async function refreshFlyers(force) {
+    const P = window.PAFlyers;
+    if (!P || !P.native()) return;
+    if (!force && flyers && Date.now() - Date.parse(flyers.at) < 6 * 36e5) return;
+    const st = $("homeStatus");
+    try {
+      const res = await P.collect(state.loc, (d, t) => { st.textContent = `Leggo i volantini dei negozi… ${d}/${t}`; });
+      if (res) { flyers = res; store.set(FLY_KEY, res); }
+    } catch { /* volantini non raggiungibili: restano gli ultimi letti */ }
+    rebuild();
+  }
+  async function refresh(e) {
+    const manual = !!e;
     const btn = $("refresh");
     if (btn.disabled) return;
     btn.disabled = true; btn.classList.add("busy"); btn.querySelector(".label").textContent = "Aggiorno…";
     try {
       const json = await fetchCatalog();
-      const data = prepare(json);
-      if (!state.updatedAt || !data.updatedAt || Date.parse(data.updatedAt) >= Date.parse(state.updatedAt) || !state.products.length) {
-        apply(data); store.set(CACHE_KEY, json);
-      } else setStatus();
+      if (!base || !json.updatedAt || !base.updatedAt || Date.parse(json.updatedAt) >= Date.parse(base.updatedAt)) {
+        base = json; store.set(CACHE_KEY, json);
+      }
+      rebuild();
     } catch {
       setStatus(navigator.onLine === false ? "Sei offline." : "Aggiornamento non riuscito.");
-    } finally {
+    }
+    try { await refreshFlyers(manual); } finally {
       btn.disabled = false; btn.classList.remove("busy"); btn.querySelector(".label").textContent = "Aggiorna";
     }
   }
@@ -256,7 +275,11 @@
       return li;
     }));
   }
-  function setLocation(loc) { state.loc = loc; store.set(LOC_KEY, loc); state.kind = ""; go("vicino"); }
+  function setLocation(loc) {
+    const changed = !state.loc || Math.abs(state.loc.lat - loc.lat) + Math.abs(state.loc.lon - loc.lon) > 0.5;
+    state.loc = loc; store.set(LOC_KEY, loc); state.kind = ""; go("vicino");
+    if (changed) refreshFlyers(true); // offerte dei volantini della nuova zona
+  }
 
   async function loadPlaces() {
     if (!state.places) {
@@ -363,8 +386,8 @@
 
   /* ---------- Avvio: offerte salvate subito, poi aggiornamento ---------- */
   if (state.loc) $("cityQ").placeholder = `Scrivi il tuo comune (ultimo: ${state.loc.name})`;
-  const cached = store.get(CACHE_KEY, null);
-  if (cached) { try { apply(prepare(cached)); } catch { /* catalogo salvato non valido */ } }
+  base = store.get(CACHE_KEY, null);
+  if (base) { try { rebuild(); } catch { base = null; } }
   route();
   refresh();
 }

@@ -21,3 +21,7 @@ Offerte per neonati e bambini dai negozi italiani, fisici e solo online, con la 
 - Aggiornare le offerte subito: scheda **Actions → Aggiorna offerte → Run workflow**.
 - Creare le app: scheda **Actions → Crea le app → Run workflow**. I file compaiono nella pagina **Releases**.
 - Provare la raccolta sul computer: `cd raccolta && python scripts/auto_update.py` (Python 3.10+, nessuna libreria aggiuntiva).
+
+## Volantini
+
+Le offerte dei volantini (anche quelli in PDF) arrivano da PromoQui, che li trascrive. PromoQui blocca i server di GitHub, quindi le legge direttamente l'app sul computer o sul telefono (`www/flyers.js`): all'avvio, ogni 6 ore e con il pulsante *Aggiorna*, per tutta Italia e per la città più vicina al comune scelto.
