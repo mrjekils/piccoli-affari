@@ -125,6 +125,7 @@ def read_aldi():
  return rows,issues
 from additional_sources import collect
 from online_sources import collect_online, ONLINE_SOURCES
+from generic_sources import collect_generic, source_entries
 def read_sources():
  with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:return list(pool.map(check,specs))
 print('Raccolta parallela delle offerte...',flush=True)
@@ -134,6 +135,7 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
  aldi_job=pool.submit(read_aldi)
  extra_job=pool.submit(collect,get,classify,now)
  online_job=pool.submit(collect_online,get,classify,now)
+ generic_job=pool.submit(collect_generic,get,classify,now)
  jobs={pool.submit(collection,x):x for x in collections}
  for job in concurrent.futures.as_completed(jobs):
   try:
@@ -142,7 +144,8 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
  rows,issues=aldi_job.result();offers.extend(rows);errors.extend(list(dict.fromkeys(issues)))
  extra,states,extra_errors=extra_job.result();offers.extend(extra);errors.extend(extra_errors)
  online,online_states,online_errors=online_job.result();offers.extend(online);errors.extend(online_errors);states.update(online_states)
- sources=source_job.result()+[{**x,'checkedAt':now,'categories':[]} for x in ONLINE_SOURCES]
+ g_rows,g_states,g_errors=generic_job.result();offers.extend(g_rows);errors.extend(g_errors);states.update(g_states)
+ sources=source_job.result()+[{**x,'checkedAt':now,'categories':[]} for x in ONLINE_SOURCES+source_entries()]
 for source in sources:
  if source['name'] in states:source.update(states[source['name']]);source['checkedAt']=now
 offers=list({p['id']:p for p in offers}.values())
@@ -150,6 +153,6 @@ for p in offers:p.setdefault('channel','fisico')
 for source in sources:
  source['offersCount']=sum(p['store']==source['name'] for p in offers)
  if source['offersCount']:source['categories']=sorted({p['category'] for p in offers if p['store']==source['name']})
-data={'updatedAt':now,'coverageNote':'Negozi fisici e negozi solo online (Farmaè, 1000Farmacie, Farmacia Igea). Fonti ufficiali censite: non è un censimento completo di tutte le catene e filiali italiane. Articoli estratti da ALDI, Lidl, Carrefour, Iperbimbo, Tigotà, Prénatal, Blukids e Toys Center. Sono inclusi prezzi di catalogo online e offerte dei negozi fisici, distinti nelle schede. Le altre fonti restano consultabili senza articoli estratti. Prezzi e disponibilità nelle singole filiali da confermare.','sources':sources,'products':offers,'errors':errors}
+data={'updatedAt':now,'coverageNote':'Negozi fisici e negozi online (Farmaè, 1000Farmacie, Farmacia Igea, Amica Farmacia, Nanan, Babylandia, La Culla, La Chiocciola Baby). Fonti ufficiali censite: non è un censimento completo di tutte le catene e filiali italiane. Articoli estratti da ALDI, Lidl, Carrefour, Iperbimbo, Tigotà, Prénatal, Blukids e Toys Center. Sono inclusi prezzi di catalogo online e offerte dei negozi fisici, distinti nelle schede. Le altre fonti restano consultabili senza articoli estratti. Prezzi e disponibilità nelle singole filiali da confermare.','sources':sources,'products':offers,'errors':errors}
 (ROOT/'dist/catalog.json').write_text(json.dumps(data,ensure_ascii=False),encoding='utf-8')
 print('Salvati',len(offers),'articoli e',len(sources),'fonti',flush=True)
