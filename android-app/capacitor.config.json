@@ -1,0 +1,7 @@
+{
+  "appId": "it.piccoliaffari.app",
+  "appName": "Piccoli Affari",
+  "webDir": "www",
+  "backgroundColor": "#fff8f0",
+  "android": { "allowMixedContent": false }
+}

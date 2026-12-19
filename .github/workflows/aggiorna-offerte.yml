@@ -1,0 +1,46 @@
+name: Aggiorna offerte
+on:
+  schedule:
+    - cron: "0 5 * * *"   # ogni giorno alle 6:00 (ora italiana)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["www/**", "raccolta/**"]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: offerte
+  cancel-in-progress: false
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Raccogli le offerte
+        if: github.event_name != 'push'
+        working-directory: raccolta
+        env:
+          PICCOLI_UPDATE_CADENCE: "Ogni mattina sul server"
+        run: python scripts/auto_update.py
+      - name: Salva il catalogo
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "piccoli-affari-bot"
+          git config user.email "piccoli-affari-bot@users.noreply.github.com"
+          git add raccolta/dist/catalog.json
+          git diff --cached --quiet || git commit -m "Catalogo aggiornato $(date -u +%Y-%m-%d)"
+          git push
+      - name: Prepara il sito
+        run: |
+          cp raccolta/dist/catalog.json www/catalog.json
+          touch www/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: www
+      - uses: actions/deploy-pages@v4

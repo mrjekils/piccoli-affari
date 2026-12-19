@@ -1,0 +1,1355 @@
+[
+  {
+    "name": "Lidl",
+    "url": "https://www.lidl.it/c/volantino-lidl/s10018048",
+    "group": "Supermercati",
+    "note": "Scegli la filiale; prezzi e promozioni possono essere locali.",
+    "categories": [
+      "Abbigliamento",
+      "Cameretta",
+      "Giochi",
+      "Pannolini e igiene"
+    ],
+    "aliases": []
+  },
+  {
+    "name": "Eurospin",
+    "url": "https://www.eurospin.it/volantino-eurospin/",
+    "group": "Supermercati",
+    "note": "Articoli del volantino letti da Prezzi in Vista; prezzi e filiale da confermare sul volantino ufficiale.",
+    "categories": [
+      "Abbigliamento",
+      "Alimentari",
+      "Cameretta",
+      "Giochi",
+      "Pannolini e igiene"
+    ],
+    "aliases": []
+  },
+  {
+    "name": "Conad",
+    "url": "https://www.conad.it/app-internal/home_leaflets",
+    "group": "Supermercati",
+    "note": "Volantini per negozio e insegna.",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "aliases": []
+  },
+  {
+    "name": "MD",
+    "url": "https://www.mdspa.it/volantino/",
+    "group": "Supermercati",
+    "note": "Seleziona il punto vendita e il volantino di zona.",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "aliases": [
+      "MD",
+      "MD SPA"
+    ]
+  },
+  {
+    "name": "Carrefour",
+    "url": "https://www.carrefour.it/volantino",
+    "group": "Supermercati",
+    "note": "Inserisci CAP e scegli il punto vendita.",
+    "categories": [
+      "Alimentari"
+    ],
+    "aliases": []
+  },
+  {
+    "name": "Esselunga",
+    "url": "https://www.esselunga.it/it-it/promozioni/volantini.html",
+    "group": "Supermercati",
+    "note": "Promozioni specifiche del negozio.",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "aliases": []
+  },
+  {
+    "name": "Coop",
+    "url": "https://www.coop.it/spesa-e-servizi",
+    "group": "Supermercati",
+    "note": "Volantini delle cooperative e dei singoli punti vendita.",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "aliases": [
+      "Coop",
+      "Ipercoop",
+      "Coop Alleanza 3.0",
+      "Unicoop"
+    ]
+  },
+  {
+    "name": "ALDI",
+    "url": "https://www.aldi.it/volantino-online",
+    "group": "Supermercati",
+    "note": "Offerte ufficiali leggibili; verifica i negozi esclusi e le scorte.",
+    "categories": [
+      "Abbigliamento",
+      "Cameretta",
+      "Giochi",
+      "Passeggini e viaggio"
+    ],
+    "aliases": []
+  },
+  {
+    "name": "PENNY",
+    "url": "https://www.penny.it/offerte",
+    "group": "Supermercati",
+    "note": "Verifica date e condizioni PENNYCard.",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "aliases": []
+  },
+  {
+    "name": "iN’s Mercato",
+    "url": "https://www.insmercato.it/volantino/",
+    "group": "Supermercati",
+    "note": "Controlla il volantino del punto vendita.",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "aliases": []
+  },
+  {
+    "name": "Pam Panorama",
+    "url": "https://www.pampanorama.it/punti-vendita?brandId=local",
+    "group": "Supermercati",
+    "note": "Seleziona insegna e punto vendita.",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "aliases": []
+  },
+  {
+    "name": "Bennet",
+    "url": "https://www.bennet.com/flyer",
+    "group": "Supermercati",
+    "note": "Seleziona il punto vendita.",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "aliases": []
+  },
+  {
+    "name": "Iper La grande i",
+    "url": "https://www.iper.it/punti-vendita/",
+    "group": "Supermercati",
+    "note": "Scegli il negozio per consultarne i volantini.",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "aliases": []
+  },
+  {
+    "name": "Despar / Eurospar / Interspar",
+    "url": "https://www.desparitalia.it/negozi-e-volantini/",
+    "group": "Supermercati",
+    "note": "Promozioni per regione e negozio.",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "aliases": [
+      "Despar",
+      "Eurospar",
+      "Interspar",
+      "Spar"
+    ]
+  },
+  {
+    "name": "Famila",
+    "url": "https://www.famila.it/",
+    "group": "Supermercati",
+    "note": "Scegli l’area geografica e il punto vendita.",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "aliases": []
+  },
+  {
+    "name": "CRAI",
+    "url": "https://crai.it/negozi-e-volantini",
+    "group": "Supermercati",
+    "note": "Volantini dei singoli negozi.",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "aliases": []
+  },
+  {
+    "name": "Tigotà",
+    "url": "https://www.tigota.it/volantino-negozi-tigota",
+    "group": "Igiene e cura",
+    "note": "Controlla volantino, formato e condizioni FideliTì.",
+    "categories": [
+      "Pannolini e igiene",
+      "Pappa e accessori",
+      "Sicurezza e salute"
+    ],
+    "aliases": []
+  },
+  {
+    "name": "Acqua & Sapone",
+    "url": "https://www.acquaesapone.it/punti-vendita/",
+    "group": "Igiene e cura",
+    "note": "Volantini ufficiali per regione e negozio. Per Guspini consulta la Sardegna; articoli del PDF non ancora estratti automaticamente.",
+    "categories": [
+      "Pannolini e igiene",
+      "Sicurezza e salute"
+    ],
+    "flyerUrl": "https://www.acquaesapone.it/promozioni/volantino13-2026-cesar/",
+    "aliases": []
+  },
+  {
+    "name": "PiùMe / IperSoap",
+    "url": "https://www.ipersoap.com/volantino-ipersoap/",
+    "group": "Igiene e cura",
+    "note": "Verifica i territori e i punti vendita aderenti.",
+    "categories": [
+      "Pannolini e igiene",
+      "Sicurezza e salute"
+    ],
+    "aliases": [
+      "PiùMe",
+      "IperSoap"
+    ]
+  },
+  {
+    "name": "Prénatal",
+    "url": "https://www.prenatal.com/volantino/",
+    "group": "Infanzia",
+    "note": "Seleziona il negozio e verifica le condizioni delle promozioni.",
+    "categories": [
+      "Pannolini e igiene"
+    ],
+    "aliases": []
+  },
+  {
+    "name": "Iperbimbo",
+    "url": "https://www.iperbimbo.it/pages/volantino-online",
+    "group": "Infanzia",
+    "note": "Prodotti del catalogo volantino; i prezzi letti sono online. Conferma in negozio.",
+    "categories": [
+      "Alimentari",
+      "Cameretta",
+      "Giochi",
+      "Mamma",
+      "Pannolini e igiene",
+      "Pappa e accessori",
+      "Passeggini e viaggio",
+      "Sicurezza e salute"
+    ],
+    "aliases": []
+  },
+  {
+    "name": "Blukids",
+    "url": "https://www.blukids.com/it/it/bk/c/0-12-mesi/neonato/",
+    "group": "Infanzia",
+    "note": "Prezzi del catalogo online; verifica la disponibilità in filiale.",
+    "categories": [
+      "Abbigliamento",
+      "Cameretta",
+      "Pappa e accessori"
+    ],
+    "aliases": []
+  },
+  {
+    "name": "Toys Center",
+    "url": "https://www.toyscenter.it/promotions/",
+    "group": "Giochi",
+    "note": "Controlla le date; alcune promozioni pubblicate possono essere scadute.",
+    "categories": [
+      "Giochi"
+    ],
+    "aliases": []
+  },
+  {
+    "name": "Nonna Isa",
+    "url": "https://www.nonnaisa.com/",
+    "group": "Supermercati",
+    "note": "Volantino del negozio di Guspini. Edizione 22 settembre–4 ottobre 2026: nessuna offerta specifica per l’infanzia rilevata nelle 17 pagine verificate.",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Giochi",
+      "Abbigliamento"
+    ],
+    "flyerUrl": "https://www.nonnaisa.com/sfoglia-volantino?pdf=https://www.palumboadv.it/nonnaisa/contenuto_app/volantini_pdf/nonnaisa_maxi.pdf",
+    "aliases": [
+      "Nonna ISA",
+      "Super Nonna ISA",
+      "Iper Nonna ISA",
+      "ISA",
+      "Gruppo ISA",
+      "Guppo Isa"
+    ]
+  },
+  {
+    "name": "Maury’s",
+    "url": "https://www.maurys.it/volantino.html",
+    "group": "Igiene e cura",
+    "note": "Volantini ufficiali e prezzi online, distinti nelle schede.",
+    "categories": [
+      "Alimentari",
+      "Giochi",
+      "Pannolini e igiene",
+      "Pappa e accessori",
+      "Passeggini e viaggio",
+      "Sicurezza e salute"
+    ],
+    "aliases": []
+  },
+  {
+    "name": "Risparmio Casa",
+    "url": "https://shop.risparmiocasa.com/offerte",
+    "group": "Igiene e cura",
+    "note": "Catalogo e offerte online; verifica il volantino della filiale.",
+    "categories": [
+      "Pannolini e igiene",
+      "Sicurezza e salute"
+    ],
+    "aliases": []
+  },
+  {
+    "name": "Bimbostore",
+    "url": "https://www.bimbostore.com/volantino-bimbostore-online/",
+    "group": "Infanzia",
+    "categories": [
+      "Abbigliamento",
+      "Alimentari",
+      "Pannolini e igiene",
+      "Passeggini e viaggio",
+      "Giochi",
+      "Cameretta",
+      "Pappa e accessori",
+      "Sicurezza e salute",
+      "Mamma"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [
+      "Bimbo Store"
+    ],
+    "flyerUrl": "https://www.bimbostore.com/volantino-bimbostore-online/"
+  },
+  {
+    "name": "Chicco",
+    "url": "https://www.chicco.it/",
+    "group": "Infanzia",
+    "categories": [
+      "Abbigliamento",
+      "Alimentari",
+      "Pannolini e igiene",
+      "Passeggini e viaggio",
+      "Giochi",
+      "Cameretta",
+      "Pappa e accessori",
+      "Sicurezza e salute",
+      "Mamma"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [],
+    "storeUrl": "https://www.chicco.it/negozi"
+  },
+  {
+    "name": "Io Bimbo",
+    "url": "https://www.iobimbo.it/",
+    "group": "Infanzia",
+    "categories": [
+      "Abbigliamento",
+      "Alimentari",
+      "Pannolini e igiene",
+      "Passeggini e viaggio",
+      "Giochi",
+      "Cameretta",
+      "Pappa e accessori",
+      "Sicurezza e salute",
+      "Mamma"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": []
+  },
+  {
+    "name": "Baby Bazar",
+    "url": "https://www.babybazar.it/",
+    "group": "Infanzia",
+    "categories": [
+      "Abbigliamento",
+      "Alimentari",
+      "Pannolini e igiene",
+      "Passeggini e viaggio",
+      "Giochi",
+      "Cameretta",
+      "Pappa e accessori",
+      "Sicurezza e salute",
+      "Mamma"
+    ],
+    "note": "Negozi di articoli usati per bambini: assortimento, condizioni e prezzi dipendono dal singolo negozio.",
+    "aliases": []
+  },
+  {
+    "name": "Foppapedretti",
+    "url": "https://www.foppapedretti.it/",
+    "group": "Infanzia",
+    "categories": [
+      "Abbigliamento",
+      "Alimentari",
+      "Pannolini e igiene",
+      "Passeggini e viaggio",
+      "Giochi",
+      "Cameretta",
+      "Pappa e accessori",
+      "Sicurezza e salute",
+      "Mamma"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": []
+  },
+  {
+    "name": "OVS",
+    "url": "https://www.ovs.it/",
+    "group": "Abbigliamento",
+    "categories": [
+      "Abbigliamento"
+    ],
+    "note": "Catalogo ufficiale di abbigliamento e calzature. Seleziona bambini/neonati; prezzi e disponibilità in filiale da verificare.",
+    "aliases": [
+      "OVS",
+      "OVS Kids",
+      "Oviesse"
+    ]
+  },
+  {
+    "name": "Kiabi",
+    "url": "https://www.kiabi.it/store",
+    "group": "Abbigliamento",
+    "categories": [
+      "Abbigliamento"
+    ],
+    "note": "Catalogo ufficiale di abbigliamento e calzature. Seleziona bambini/neonati; prezzi e disponibilità in filiale da verificare.",
+    "aliases": []
+  },
+  {
+    "name": "Original Marines",
+    "url": "https://www.originalmarines.com/",
+    "group": "Abbigliamento",
+    "categories": [
+      "Abbigliamento"
+    ],
+    "note": "Catalogo ufficiale di abbigliamento e calzature. Seleziona bambini/neonati; prezzi e disponibilità in filiale da verificare.",
+    "aliases": []
+  },
+  {
+    "name": "H&M",
+    "url": "https://www2.hm.com/it_it/index.html",
+    "group": "Abbigliamento",
+    "categories": [
+      "Abbigliamento"
+    ],
+    "note": "Catalogo ufficiale di abbigliamento e calzature. Seleziona bambini/neonati; prezzi e disponibilità in filiale da verificare.",
+    "aliases": [
+      "H&M",
+      "H&M Kids",
+      "Hennes & Mauritz"
+    ],
+    "storeUrl": "https://www2.hm.com/it_it/service-clients/shopping-at-hm/store-locator.html"
+  },
+  {
+    "name": "Zara",
+    "url": "https://www.zara.com/it/",
+    "group": "Abbigliamento",
+    "categories": [
+      "Abbigliamento"
+    ],
+    "note": "Catalogo ufficiale di abbigliamento e calzature. Seleziona bambini/neonati; prezzi e disponibilità in filiale da verificare.",
+    "aliases": [],
+    "storeUrl": "https://www.zara.com/it/it/woman-marisa-berenson-store-locator-mkt18281.html"
+  },
+  {
+    "name": "Primark",
+    "url": "https://www.primark.com/it-it",
+    "group": "Abbigliamento",
+    "categories": [
+      "Abbigliamento"
+    ],
+    "note": "Catalogo ufficiale di abbigliamento e calzature. Seleziona bambini/neonati; prezzi e disponibilità in filiale da verificare.",
+    "aliases": []
+  },
+  {
+    "name": "Benetton",
+    "url": "https://it.benetton.com/",
+    "group": "Abbigliamento",
+    "categories": [
+      "Abbigliamento"
+    ],
+    "note": "Catalogo ufficiale di abbigliamento e calzature. Seleziona bambini/neonati; prezzi e disponibilità in filiale da verificare.",
+    "aliases": [
+      "United Colors of Benetton",
+      "Benetton Kids"
+    ],
+    "storeUrl": "https://it.benetton.com/pages/store-locator"
+  },
+  {
+    "name": "Okaïdi",
+    "url": "https://www.okaidi.it/",
+    "group": "Abbigliamento",
+    "categories": [
+      "Abbigliamento"
+    ],
+    "note": "Catalogo ufficiale di abbigliamento e calzature. Seleziona bambini/neonati; prezzi e disponibilità in filiale da verificare.",
+    "aliases": [
+      "Okaidi",
+      "Obaibi"
+    ]
+  },
+  {
+    "name": "Sergent Major",
+    "url": "https://www.sergent-major.it/",
+    "group": "Abbigliamento",
+    "categories": [
+      "Abbigliamento"
+    ],
+    "note": "Catalogo ufficiale di abbigliamento e calzature. Seleziona bambini/neonati; prezzi e disponibilità in filiale da verificare.",
+    "aliases": []
+  },
+  {
+    "name": "Jacadi",
+    "url": "https://www.jacadi.it/",
+    "group": "Abbigliamento",
+    "categories": [
+      "Abbigliamento"
+    ],
+    "note": "Catalogo ufficiale di abbigliamento e calzature. Seleziona bambini/neonati; prezzi e disponibilità in filiale da verificare.",
+    "aliases": []
+  },
+  {
+    "name": "Mayoral",
+    "url": "https://www.mayoral.com/it/italia",
+    "group": "Abbigliamento",
+    "categories": [
+      "Abbigliamento"
+    ],
+    "note": "Catalogo ufficiale di abbigliamento e calzature. Seleziona bambini/neonati; prezzi e disponibilità in filiale da verificare.",
+    "aliases": []
+  },
+  {
+    "name": "iDO",
+    "url": "https://www.ido.it/",
+    "group": "Abbigliamento",
+    "categories": [
+      "Abbigliamento"
+    ],
+    "note": "Catalogo ufficiale di abbigliamento e calzature. Seleziona bambini/neonati; prezzi e disponibilità in filiale da verificare.",
+    "aliases": [],
+    "storeUrl": "https://www.ido.it/it/store-locator/"
+  },
+  {
+    "name": "Terranova",
+    "url": "https://www.terranovastyle.com/it_it/",
+    "group": "Abbigliamento",
+    "categories": [
+      "Abbigliamento"
+    ],
+    "note": "Catalogo ufficiale di abbigliamento e calzature. Seleziona bambini/neonati; prezzi e disponibilità in filiale da verificare.",
+    "aliases": []
+  },
+  {
+    "name": "Piazza Italia",
+    "url": "https://www.piazzaitalia.it/",
+    "group": "Abbigliamento",
+    "categories": [
+      "Abbigliamento"
+    ],
+    "note": "Catalogo ufficiale di abbigliamento e calzature. Seleziona bambini/neonati; prezzi e disponibilità in filiale da verificare.",
+    "aliases": [],
+    "storeUrl": "https://www.piazzaitalia.it/it-it/store-locator"
+  },
+  {
+    "name": "C&A",
+    "url": "https://www.c-and-a.com/it/it/shop",
+    "group": "Abbigliamento",
+    "categories": [
+      "Abbigliamento"
+    ],
+    "note": "Catalogo ufficiale di abbigliamento e calzature. Seleziona bambini/neonati; prezzi e disponibilità in filiale da verificare.",
+    "aliases": []
+  },
+  {
+    "name": "Mango",
+    "url": "https://shop.mango.com/it/it",
+    "group": "Abbigliamento",
+    "categories": [
+      "Abbigliamento"
+    ],
+    "note": "Catalogo ufficiale di abbigliamento e calzature. Seleziona bambini/neonati; prezzi e disponibilità in filiale da verificare.",
+    "aliases": []
+  },
+  {
+    "name": "Decathlon",
+    "url": "https://www.decathlon.it/",
+    "group": "Abbigliamento",
+    "categories": [
+      "Abbigliamento"
+    ],
+    "note": "Catalogo ufficiale di abbigliamento e calzature. Seleziona bambini/neonati; prezzi e disponibilità in filiale da verificare.",
+    "aliases": [],
+    "storeUrl": "https://www.decathlon.it/store-locator"
+  },
+  {
+    "name": "Deichmann",
+    "url": "https://www.deichmann.com/it-it/",
+    "group": "Abbigliamento",
+    "categories": [
+      "Abbigliamento"
+    ],
+    "note": "Catalogo ufficiale di abbigliamento e calzature. Seleziona bambini/neonati; prezzi e disponibilità in filiale da verificare.",
+    "aliases": []
+  },
+  {
+    "name": "Bata",
+    "url": "https://www.bata.com/it/",
+    "group": "Abbigliamento",
+    "categories": [
+      "Abbigliamento"
+    ],
+    "note": "Catalogo ufficiale di abbigliamento e calzature. Seleziona bambini/neonati; prezzi e disponibilità in filiale da verificare.",
+    "aliases": [],
+    "storeUrl": "https://www.bata.com/it/negozi"
+  },
+  {
+    "name": "Geox",
+    "url": "https://www.geox.com/it-IT/",
+    "group": "Abbigliamento",
+    "categories": [
+      "Abbigliamento"
+    ],
+    "note": "Catalogo ufficiale di abbigliamento e calzature. Seleziona bambini/neonati; prezzi e disponibilità in filiale da verificare.",
+    "aliases": []
+  },
+  {
+    "name": "Skechers",
+    "url": "https://www.skechers.it/",
+    "group": "Abbigliamento",
+    "categories": [
+      "Abbigliamento"
+    ],
+    "note": "Catalogo ufficiale di abbigliamento e calzature. Seleziona bambini/neonati; prezzi e disponibilità in filiale da verificare.",
+    "aliases": [],
+    "storeUrl": "https://www.skechers.it/store-locator.html"
+  },
+  {
+    "name": "Pepco",
+    "url": "https://pepco.it/",
+    "group": "Varietà",
+    "categories": [
+      "Giochi",
+      "Abbigliamento",
+      "Pannolini e igiene",
+      "Cameretta",
+      "Pappa e accessori"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [],
+    "flyerUrl": "https://pepco.it/collezioni/volantino",
+    "storeUrl": "https://pepco.it/store-locator"
+  },
+  {
+    "name": "Action",
+    "url": "https://www.action.com/it-it/",
+    "group": "Varietà",
+    "categories": [
+      "Giochi",
+      "Abbigliamento",
+      "Pannolini e igiene",
+      "Cameretta",
+      "Pappa e accessori"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [],
+    "flyerUrl": "https://www.action.com/it-it/volantino/",
+    "storeUrl": "https://www.action.com/it-it/negozi/"
+  },
+  {
+    "name": "Flying Tiger Copenhagen",
+    "url": "https://flyingtiger.com/it-it",
+    "group": "Giochi",
+    "categories": [
+      "Giochi"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [
+      "Flying Tiger Copenhagen",
+      "Flying Tiger",
+      "Tiger"
+    ],
+    "storeUrl": "https://flyingtiger.com/it-it/pages/store-locator"
+  },
+  {
+    "name": "TEDi",
+    "url": "https://www.tedi.com/it/",
+    "group": "Varietà",
+    "categories": [
+      "Giochi",
+      "Abbigliamento",
+      "Pannolini e igiene",
+      "Cameretta",
+      "Pappa e accessori"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [],
+    "flyerUrl": "https://www.tedi.com/it/assortimento/volantino"
+  },
+  {
+    "name": "Kasanova",
+    "url": "https://www.kasanova.com/it/",
+    "group": "Varietà",
+    "categories": [
+      "Giochi",
+      "Abbigliamento",
+      "Pannolini e igiene",
+      "Cameretta",
+      "Pappa e accessori"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [],
+    "flyerUrl": "https://www.kasanova.com/it/volantino-settembre-kasanova"
+  },
+  {
+    "name": "Città del Sole",
+    "url": "https://www.cittadelsole.it/",
+    "group": "Giochi",
+    "categories": [
+      "Giochi"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [],
+    "storeUrl": "https://www.cittadelsole.it/ita/negozi"
+  },
+  {
+    "name": "LEGO",
+    "url": "https://www.lego.com/it-it",
+    "group": "Giochi",
+    "categories": [
+      "Giochi"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": []
+  },
+  {
+    "name": "Giocheria",
+    "url": "https://www.giocheria.it/",
+    "group": "Giochi",
+    "categories": [
+      "Giochi"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [
+      "Giocheria"
+    ],
+    "storeUrl": "https://giocheria.it/trova-negozio/"
+  },
+  {
+    "name": "Toys Planet",
+    "url": "https://www.toysplanet.it/",
+    "group": "Giochi",
+    "categories": [
+      "Giochi"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [],
+    "storeUrl": "https://toysplanet.it/negozi/"
+  },
+  {
+    "name": "Caddy’s",
+    "url": "https://www.caddys.it/volantini.html",
+    "group": "Igiene e cura",
+    "categories": [
+      "Pannolini e igiene",
+      "Sicurezza e salute",
+      "Alimentari",
+      "Pappa e accessori"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [
+      "Caddys",
+      "Caddy’s"
+    ],
+    "flyerUrl": "https://www.caddys.it/volantini.html",
+    "storeUrl": "https://www.caddys.it/negozi"
+  },
+  {
+    "name": "dm",
+    "url": "https://www.dm-drogeriemarkt.it/",
+    "group": "Igiene e cura",
+    "categories": [
+      "Pannolini e igiene",
+      "Sicurezza e salute",
+      "Alimentari",
+      "Pappa e accessori"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [
+      "dm",
+      "dm drogerie markt"
+    ]
+  },
+  {
+    "name": "Todis",
+    "url": "https://www.todis.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [],
+    "flyerUrl": "https://www.todis.it/negozi-e-volantini/",
+    "storeUrl": "https://www.todis.it/i-nostri-punti-vendita/"
+  },
+  {
+    "name": "Dpiù",
+    "url": "https://www.d-piu.com/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [
+      "D Più",
+      "DPiù",
+      "Dpiu"
+    ],
+    "storeUrl": "https://www.d-piu.com/punti_vendita/"
+  },
+  {
+    "name": "Ekom",
+    "url": "https://www.ekomdiscount.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": []
+  },
+  {
+    "name": "Unes",
+    "url": "https://www.unes.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [],
+    "flyerUrl": "https://www.unes.it/it/volantino",
+    "storeUrl": "https://www.unes.it/it/punti-vendita/dettaglio"
+  },
+  {
+    "name": "Il Gigante",
+    "url": "https://www.ilgigante.net/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [
+      "Il Gigante",
+      "Gigante"
+    ],
+    "flyerUrl": "https://ilgigante.net/volantini/"
+  },
+  {
+    "name": "Mercatò",
+    "url": "https://www.mymercato.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [],
+    "flyerUrl": "https://www.mymercato.it/mondo-mercato/volantini",
+    "storeUrl": "https://www.mymercato.it/punti-vendita"
+  },
+  {
+    "name": "Alì",
+    "url": "https://www.alisupermercati.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [
+      "Alì",
+      "Alìper"
+    ]
+  },
+  {
+    "name": "Sole365",
+    "url": "https://www.sole365.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": []
+  },
+  {
+    "name": "DOK",
+    "url": "https://www.supermercatidok.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [],
+    "flyerUrl": "https://www.supermercatidok.it/volantini/"
+  },
+  {
+    "name": "A&O",
+    "url": "https://www.aeo.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [
+      "A&O",
+      "A e O"
+    ],
+    "flyerUrl": "https://www.aeo.it/faq/faq-aeo-nazionale/promo-volantini",
+    "storeUrl": "https://www.aeo.it/punti-vendita"
+  },
+  {
+    "name": "Sigma",
+    "url": "https://www.supersigma.com/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [
+      "Sigma",
+      "SuperSigma"
+    ]
+  },
+  {
+    "name": "SISA",
+    "url": "https://www.supersisa.com/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [
+      "Sisa",
+      "SuperSisa"
+    ],
+    "storeUrl": "https://www.supersisa.com/punti-vendita/"
+  },
+  {
+    "name": "NaturaSì",
+    "url": "https://www.naturasi.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": []
+  },
+  {
+    "name": "Gulliver",
+    "url": "https://www.supergulliver.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [],
+    "storeUrl": "https://www.supergulliver.it/punti-vendita"
+  },
+  {
+    "name": "Rossetto",
+    "url": "https://www.rossettogroup.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [],
+    "storeUrl": "https://rossettogroup.it/punti-vendita/"
+  },
+  {
+    "name": "Martinelli",
+    "url": "https://www.martinellisupermercati.it/it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": []
+  },
+  {
+    "name": "Iperal",
+    "url": "https://www.iperal.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [],
+    "flyerUrl": "https://www.iperal.it/volantino-whatsapp/",
+    "storeUrl": "https://www.iperal.it/i-negozi/"
+  },
+  {
+    "name": "Tosano",
+    "url": "https://www.supertosano.com/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": []
+  },
+  {
+    "name": "Italmark",
+    "url": "https://www.italmark.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [],
+    "flyerUrl": "https://www.italmark.it/volantino/"
+  },
+  {
+    "name": "Basko",
+    "url": "https://www.basko.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": []
+  },
+  {
+    "name": "Emi",
+    "url": "https://www.emisupermercati.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [],
+    "storeUrl": "https://www.emisupermercati.it/punti-vendita"
+  },
+  {
+    "name": "Gala",
+    "url": "https://www.galasupermercati.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [],
+    "flyerUrl": "https://www.galasupermercati.it/volantini/cerreto-d-esi/piu-convenienza/1525",
+    "storeUrl": "https://www.galasupermercati.it/punti-vendita"
+  },
+  {
+    "name": "Coal",
+    "url": "https://www.coal.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [],
+    "storeUrl": "https://www.coal.it/punti-vendita"
+  },
+  {
+    "name": "Decò",
+    "url": "https://www.supermercatideco.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": []
+  },
+  {
+    "name": "ARD Discount",
+    "url": "https://www.arddiscount.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [],
+    "storeUrl": "https://www.arddiscount.it/punti-vendita"
+  },
+  {
+    "name": "Lando",
+    "url": "https://www.iperlando.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [
+      "Lando",
+      "Iperlando"
+    ]
+  },
+  {
+    "name": "Ipertriscount",
+    "url": "https://www.ipertriscount.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [],
+    "flyerUrl": "https://www.ipertriscount.it/volantini.html",
+    "storeUrl": "https://www.ipertriscount.it/punti-vendita.html"
+  },
+  {
+    "name": "Superpan / Iperpan",
+    "url": "https://www.supermercatipan.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [
+      "Superpan",
+      "Iperpan",
+      "Pan"
+    ],
+    "flyerUrl": "https://www.supermercatipan.it/servizi-utili/volantino-whatsapp",
+    "storeUrl": "https://www.supermercatipan.it/punti-vendita"
+  },
+  {
+    "name": "UPIM",
+    "url": "https://www.upim.com/",
+    "group": "Abbigliamento",
+    "categories": [
+      "Abbigliamento"
+    ],
+    "note": "Catalogo ufficiale di abbigliamento e calzature. Seleziona bambini/neonati; prezzi e disponibilità in filiale da verificare.",
+    "aliases": []
+  },
+  {
+    "name": "Oasi / Tigre",
+    "url": "https://www.oasitigre.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [
+      "Oasi",
+      "Tigre",
+      "Tigre Amico"
+    ],
+    "flyerUrl": "https://www.oasitigre.it/it/negozi-volantini.html",
+    "storeUrl": "https://www.oasitigre.it/it/negozi-volantini.html"
+  },
+  {
+    "name": "Euroesse",
+    "url": "https://www.euroesse.eu/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [],
+    "flyerUrl": "https://www.euroesse.eu/volantino",
+    "storeUrl": "https://www.euroesse.eu/negozi"
+  },
+  {
+    "name": "Sigma Sardegna",
+    "url": "https://www.csssardegna.it/",
+    "group": "Supermercati",
+    "categories": [
+      "Alimentari",
+      "Pannolini e igiene",
+      "Abbigliamento",
+      "Giochi",
+      "Cameretta"
+    ],
+    "note": "Fonte ufficiale consultabile. Articoli e prezzi non ancora estratti automaticamente; controlla categoria, validità e negozio aderente.",
+    "aliases": [
+      "Consorzio Supermercati Sardi"
+    ]
+  }
+]

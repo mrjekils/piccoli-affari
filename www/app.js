@@ -1,0 +1,370 @@
+"use strict";
+{
+  const CFG = window.PA_CONFIG || {};
+  const CACHE_KEY = "pa.catalog.v1", FAV_KEY = "pa.favorites", LOC_KEY = "pa.location";
+  const PAGE = 48;
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* spazio pieno */ } },
+  };
+
+  const CAT_LOOK = {
+    "Pannolini e igiene": ["🧷", "#4aa3e8"], "Alimentari": ["🥣", "#ff8a4c"], "Giochi": ["🧸", "#9b7fe6"],
+    "Passeggini e viaggio": ["🚼", "#1fa996"], "Abbigliamento": ["👕", "#ff7eb0"], "Pappa e accessori": ["🍼", "#f2a50c"],
+    "Cameretta": ["🛏️", "#6c8cff"], "Sicurezza e salute": ["🩹", "#e5574a"], "Mamma": ["🤱", "#d16ba5"],
+  };
+  const KIND_LOOK = {
+    "Infanzia": ["🍼", "#ffe3d6"], "Giocattoli": ["🧸", "#ece4ff"], "Farmacia": ["💊", "#dff5ef"], "Igiene e cura": ["🧴", "#e2f0fd"],
+    "Supermercato": ["🛒", "#fff1c9"], "Abbigliamento bimbi": ["👕", "#ffe1ee"], "Grandi magazzini": ["🏬", "#e9e9f2"],
+    "Casa e varietà": ["🏠", "#f2ece3"], "Negozio": ["🏪", "#efefef"],
+  };
+  const ONLINE = new Set((CFG.onlineOnly || []).map((s) => s.toLowerCase()));
+
+  const state = {
+    products: [], updatedAt: null, cat: "", q: "", store: "", ch: "", sort: "discount", onlyDeals: false,
+    favOnly: false, shown: 0, list: [], fav: new Set(store.get(FAV_KEY, [])),
+    loc: store.get(LOC_KEY, null), radius: 10, kind: "", stores: [], places: null,
+  };
+
+  // Alcuni testi delle fonti arrivano con la codifica rovinata (es. "TigotÃ ").
+  const CP = { "€": 0x80, "‚": 0x82, "ƒ": 0x83, "„": 0x84, "…": 0x85, "†": 0x86, "‡": 0x87, "ˆ": 0x88, "‰": 0x89, "Š": 0x8a, "‹": 0x8b, "Œ": 0x8c, "Ž": 0x8e, "‘": 0x91, "’": 0x92, "“": 0x93, "”": 0x94, "•": 0x95, "–": 0x96, "—": 0x97, "˜": 0x98, "™": 0x99, "š": 0x9a, "›": 0x9b, "œ": 0x9c, "ž": 0x9e, "Ÿ": 0x9f };
+  const fix = (s) => {
+    if (typeof s !== "string" || !/[ÃÂâ][\u0080-\u00ff€™œ]/.test(s)) return s;
+    if ([...s].some((c) => !(c in CP) && c.charCodeAt(0) > 255)) return s;
+    try { return new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from([...s].map((c) => CP[c] ?? c.charCodeAt(0)))); }
+    catch { return s; }
+  };
+  const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const eur = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
+  const discount = (p) => (p.oldPrice && p.price && p.oldPrice > p.price) ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  /* ---------- Catalogo ---------- */
+  function prepare(catalog) {
+    const now = Date.now();
+    const products = (catalog.products || [])
+      .filter((p) => p && p.name && typeof p.price === "number" && !p.demo)
+      .filter((p) => !p.endsAt || Date.parse(p.endsAt) >= now - 864e5)
+      .filter((p) => !p.checkedAt || now - Date.parse(p.checkedAt) < 21 * 864e5)
+      .map((p) => {
+        const name = fix(p.name), st = fix(p.store), category = fix(p.category) || "Altro";
+        const ch = p.channel === "online" || ONLINE.has(st.toLowerCase()) ? "online" : "fisico";
+        return { ...p, name, store: st, category, ch, d: discount(p), key: norm(`${name} ${st} ${category}`), t: Date.parse(p.checkedAt) || 0 };
+      });
+    return { products, updatedAt: catalog.updatedAt || null };
+  }
+  function apply(data) {
+    state.products = data.products; state.updatedAt = data.updatedAt;
+    state.chains = new Set(data.products.map((p) => p.store));
+    buildTiles(); buildFilters(); if (view === "results") render(); if (view === "nearby" && state.stores.length) renderStores();
+    setStatus();
+  }
+  function ago(iso) {
+    if (!iso) return "data sconosciuta";
+    const m = Math.round((Date.now() - Date.parse(iso)) / 6e4);
+    if (m < 2) return "adesso";
+    if (m < 60) return `${m} min fa`;
+    const h = Math.round(m / 60);
+    if (h < 24) return `${h} ${h === 1 ? "ora" : "ore"} fa`;
+    const d = Math.round(h / 24);
+    return d === 1 ? "ieri" : `${d} giorni fa`;
+  }
+  function setStatus(error) {
+    const n = state.products.length.toLocaleString("it-IT");
+    $("homeStatus").textContent = error ? `${error} Offerte del ${ago(state.updatedAt)}` : `${n} offerte · aggiornate ${ago(state.updatedAt)}`;
+  }
+  async function fetchCatalog() {
+    const urls = [CFG.catalogUrl, CFG.bundledCatalog || "catalog.json"].filter(Boolean);
+    let lastErr;
+    for (const url of urls) {
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 15000);
+        const res = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), { signal: ctrl.signal, cache: "no-store" });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (!Array.isArray(json.products)) throw new Error("catalogo non valido");
+        return json;
+      } catch (e) { lastErr = e; }
+    }
+    throw lastErr;
+  }
+  async function refresh() {
+    const btn = $("refresh");
+    if (btn.disabled) return;
+    btn.disabled = true; btn.classList.add("busy"); btn.querySelector(".label").textContent = "Aggiorno…";
+    try {
+      const json = await fetchCatalog();
+      const data = prepare(json);
+      if (!state.updatedAt || !data.updatedAt || Date.parse(data.updatedAt) >= Date.parse(state.updatedAt) || !state.products.length) {
+        apply(data); store.set(CACHE_KEY, json);
+      } else setStatus();
+    } catch {
+      setStatus(navigator.onLine === false ? "Sei offline." : "Aggiornamento non riuscito.");
+    } finally {
+      btn.disabled = false; btn.classList.remove("busy"); btn.querySelector(".label").textContent = "Aggiorna";
+    }
+  }
+
+  /* ---------- Home ---------- */
+  function catCounts() {
+    const m = new Map();
+    for (const p of state.products) m.set(p.category, (m.get(p.category) || 0) + 1);
+    return [...m].sort((a, b) => b[1] - a[1]);
+  }
+  function buildTiles() {
+    const box = $("catTiles");
+    box.replaceChildren(...catCounts().map(([c, n]) => {
+      const [em, col] = CAT_LOOK[c] || ["🎈", "#ff6b57"];
+      const b = el("button", "tile"); b.type = "button"; b.style.background = col; b.dataset.cat = c;
+      b.append(el("span", "em", em), el("b", null, c), el("small", null, `${n} offerte`));
+      return b;
+    }));
+  }
+
+  /* ---------- Risultati ---------- */
+  function buildFilters() {
+    const cats = $("cats");
+    const mk = (value, label, n) => {
+      const b = el("button", "chip" + (state.cat === value ? " active" : ""), label); b.type = "button"; b.dataset.cat = value;
+      b.append(el("small", null, n)); return b;
+    };
+    cats.replaceChildren(mk("", "Tutte", state.products.length), ...catCounts().map(([c, n]) => mk(c, c, n)));
+    const stores = new Map();
+    for (const p of state.products) stores.set(p.store, (stores.get(p.store) || 0) + 1);
+    const sel = $("store");
+    sel.replaceChildren(new Option("Tutti i negozi", ""), ...[...stores].sort((a, b) => a[0].localeCompare(b[0], "it")).map(([s, n]) => new Option(`${s} (${n})`, s)));
+    sel.value = stores.has(state.store) ? state.store : ""; state.store = sel.value;
+  }
+  function syncControls() {
+    $("q").value = state.q; $("clearQ").hidden = !state.q;
+    $("store").value = state.store; $("onlyDeals").checked = state.onlyDeals; $("sort").value = state.sort;
+    $("cats").querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c.dataset.cat === state.cat));
+    $("channel").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.ch === state.ch));
+  }
+  function filtered() {
+    const terms = norm(state.q).split(/\s+/).filter(Boolean);
+    const list = state.products.filter((p) =>
+      (!state.favOnly || state.fav.has(p.id)) && (!state.cat || p.category === state.cat) &&
+      (!state.store || p.store === state.store) && (!state.ch || p.ch === state.ch) &&
+      (!state.onlyDeals || p.d > 0) && terms.every((t) => p.key.includes(t)));
+    const by = {
+      discount: (a, b) => b.d - a.d || a.price - b.price, price: (a, b) => a.price - b.price,
+      recent: (a, b) => b.t - a.t, name: (a, b) => a.name.localeCompare(b.name, "it"),
+    }[state.sort];
+    return list.sort(by);
+  }
+  function card(p) {
+    const c = el("article", "card");
+    const a = el("a"); a.href = /^https:\/\//.test(p.sourceUrl || "") ? p.sourceUrl : "#"; a.target = "_blank"; a.rel = "noopener noreferrer"; a.title = p.name;
+    const th = el("div", "thumb");
+    if (p.image && /^https:\/\//.test(p.image)) {
+      const img = el("img"); img.loading = "lazy"; img.decoding = "async"; img.alt = ""; img.referrerPolicy = "no-referrer"; img.src = p.image;
+      img.addEventListener("error", () => img.replaceWith(el("span", "ph", "🧸")));
+      th.append(img);
+    } else th.append(el("span", "ph", "🧸"));
+    const body = el("div", "body");
+    const pr = el("div", "prices"); pr.append(el("span", "price", eur.format(p.price)));
+    if (p.d > 0) pr.append(el("span", "old", eur.format(p.oldPrice)));
+    const meta = el("div", "meta");
+    meta.append(el("span", "store", p.store), el("span", "kind", p.ch === "online" ? "🌐 Online" : "🏬 Negozi"));
+    body.append(el("div", "name", p.name), pr, meta);
+    if (p.endsAt) body.append(el("div", "meta", "Fino al " + new Date(p.endsAt).toLocaleDateString("it-IT", { day: "numeric", month: "short" })));
+    a.append(th, body); c.append(a);
+    if (p.d > 0) c.append(el("span", "badge", `-${p.d}%`));
+    const on = state.fav.has(p.id);
+    const f = el("button", "fav" + (on ? " on" : ""), "♥"); f.type = "button"; f.dataset.fav = p.id;
+    f.setAttribute("aria-label", on ? "Togli dai preferiti" : "Aggiungi ai preferiti"); f.setAttribute("aria-pressed", on);
+    c.append(f);
+    return c;
+  }
+  function render() {
+    syncControls();
+    state.list = filtered(); state.shown = 0;
+    $("grid").replaceChildren();
+    const n = state.list.length;
+    $("count").textContent = state.favOnly ? `${n} ${n === 1 ? "preferito" : "preferiti"}` : `${n.toLocaleString("it-IT")} ${n === 1 ? "offerta" : "offerte"}`;
+    $("empty").hidden = n > 0 || !state.products.length;
+    $("emptyMsg").textContent = state.favOnly && !state.fav.size ? "Tocca ♥ su un'offerta per salvarla qui."
+     
+      : "Nessuna offerta trovata.";
+    $("favCount").textContent = state.fav.size || "";
+    more();
+  }
+  function more() {
+    const next = state.list.slice(state.shown, state.shown + PAGE);
+    const frag = document.createDocumentFragment(); next.forEach((p) => frag.append(card(p)));
+    $("grid").append(frag); state.shown += next.length;
+    $("more").hidden = state.shown >= state.list.length;
+  }
+  function openResults(opts = {}) {
+    Object.assign(state, { cat: "", q: "", store: "", ch: "", onlyDeals: false, favOnly: false }, opts);
+    go(state.favOnly ? "preferiti" : "offerte");
+  }
+
+  /* ---------- Negozi vicini ---------- */
+  const R = 6371;
+  const dist = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
+  const cellCache = new Map();
+  async function loadCell(key) {
+    if (!cellCache.has(key)) cellCache.set(key, fetch(`stores/${key}.json`).then((r) => r.ok ? r.json() : []).catch(() => []));
+    return cellCache.get(key);
+  }
+  async function loadStores() {
+    const { lat, lon } = state.loc, r = state.radius, C = 1;
+    const dLat = r / 111, dLon = r / (111 * Math.cos(lat * Math.PI / 180));
+    const keys = [];
+    for (let a = Math.floor((lat - dLat) / C); a <= Math.floor((lat + dLat) / C); a++)
+      for (let b = Math.floor((lon - dLon) / C); b <= Math.floor((lon + dLon) / C); b++) keys.push(`${a}_${b}`);
+    const cells = await Promise.all(keys.map(loadCell));
+    return cells.flat().map(([name, la, lo, kind, addr, chain]) => ({ name, lat: la, lon: lo, kind, addr, chain, km: dist(lat, lon, la, lo) }))
+      .filter((s) => s.km <= r).sort((a, b) => a.km - b.km);
+  }
+  async function showNearby() {
+    if (!state.loc) { go("home"); return; }
+    $("nearTitle").textContent = `Vicino a ${state.loc.name}`;
+    $("radius").querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", +c.dataset.r === state.radius));
+    $("nearCount").textContent = "Cerco i negozi…";
+    $("nearList").replaceChildren();
+    state.stores = await loadStores();
+    renderStores();
+  }
+  function renderStores() {
+    const withOffers = (s) => s.chain && state.chains?.has(s.chain);
+    const kinds = new Map();
+    for (const s of state.stores) kinds.set(s.kind, (kinds.get(s.kind) || 0) + 1);
+    const nOff = state.stores.filter(withOffers).length;
+    const chip = (k, label, n) => { const b = el("button", "chip" + (state.kind === k ? " active" : ""), label); b.type = "button"; b.dataset.kind = k; b.append(el("small", null, n)); return b; };
+    $("kinds").replaceChildren(chip("", "Tutti", state.stores.length), ...(nOff ? [chip("@offerte", "⭐ Con offerte nell'app", nOff)] : []),
+      ...[...kinds].sort((a, b) => b[1] - a[1]).map(([k, n]) => chip(k, `${(KIND_LOOK[k] || ["🏪"])[0]} ${k}`, n)));
+    const list = state.stores.filter((s) => !state.kind || (state.kind === "@offerte" ? withOffers(s) : s.kind === state.kind));
+    $("nearCount").textContent = list.length ? `${list.length} negozi entro ${state.radius} km` : `Nessun negozio trovato entro ${state.radius} km: prova ad allargare la distanza.`;
+    $("nearList").replaceChildren(...list.slice(0, 200).map((s) => {
+      const [em, bg] = KIND_LOOK[s.kind] || ["🏪", "#efefef"];
+      const li = el("li", "st");
+      const ico = el("span", "ico", em); ico.style.background = bg; ico.setAttribute("aria-hidden", "true");
+      const info = el("div", "info");
+      info.append(el("h3", null, s.name), el("p", "addr", [s.kind, s.addr].filter(Boolean).join(" · ")));
+      const row = el("div", "row");
+      const map = el("a", null, "🗺️ Mappa"); map.href = `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`; map.target = "_blank"; map.rel = "noopener noreferrer";
+      row.append(map);
+      if (withOffers(s)) { const b = el("button", "offers", `Vedi offerte ${s.chain}`); b.type = "button"; b.dataset.chain = s.chain; row.append(b); }
+      row.append(el("span", "dist", s.km < 1 ? `${Math.round(s.km * 1000)} m` : `${s.km.toFixed(1).replace(".", ",")} km`));
+      info.append(row); li.append(ico, info);
+      return li;
+    }));
+  }
+  function setLocation(loc) { state.loc = loc; store.set(LOC_KEY, loc); state.kind = ""; go("vicino"); }
+
+  async function loadPlaces() {
+    if (!state.places) {
+      const j = await fetch("places.json").then((r) => r.json());
+      state.places = j.places.map(([n, la, lo, pop]) => ({ n, k: norm(n), la, lo, pop }));
+    }
+    return state.places;
+  }
+  let citySel = -1, cityMatches = [];
+  async function suggestCities() {
+    const q = norm($("cityQ").value.trim());
+    const list = $("cityList");
+    if (q.length < 2) { list.hidden = true; return; }
+    const places = await loadPlaces();
+    cityMatches = places.filter((p) => p.k.startsWith(q)).slice(0, 8);
+    if (cityMatches.length < 8) cityMatches.push(...places.filter((p) => !p.k.startsWith(q) && p.k.includes(q)).slice(0, 8 - cityMatches.length));
+    citySel = -1;
+    list.replaceChildren(...cityMatches.map((p, i) => { const li = el("li", null, p.n); li.setAttribute("role", "option"); li.dataset.i = i; return li; }));
+    if (!cityMatches.length) list.replaceChildren(el("li", null, "Nessun comune trovato"));
+    list.hidden = false;
+  }
+  function pickCity(i) {
+    const p = cityMatches[i]; if (!p) return;
+    $("cityList").hidden = true; $("cityQ").value = p.n;
+    setLocation({ name: p.n, lat: p.la, lon: p.lo });
+  }
+
+  /* ---------- Navigazione ---------- */
+  let view = "home";
+  const ROUTES = { "": "home", home: "home", offerte: "results", preferiti: "results", vicino: "nearby" };
+  function go(hash) { if (location.hash.slice(1) === hash) route(); else location.hash = hash; }
+  function route() {
+    const h = location.hash.slice(1);
+    view = ROUTES[h] || "home";
+    if (h === "preferiti") state.favOnly = true; else if (h === "offerte") state.favOnly = false;
+    for (const v of ["home", "results", "nearby"]) $(v).hidden = v !== view;
+    document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active",
+      t.dataset.go === (view === "results" ? (state.favOnly ? "fav" : "results") : view)));
+    window.scrollTo({ top: 0 });
+    if (view === "results") render();
+    if (view === "nearby") showNearby();
+  }
+
+  /* ---------- Eventi ---------- */
+  $("homeSearch").addEventListener("submit", (e) => { e.preventDefault(); openResults({ q: $("homeQ").value.trim() }); });
+  $("catTiles").addEventListener("click", (e) => { const t = e.target.closest(".tile"); if (t) openResults({ cat: t.dataset.cat }); });
+  $("refresh").addEventListener("click", refresh);
+  document.addEventListener("click", (e) => {
+    const g = e.target.closest("[data-go]"); if (!g) return;
+    const to = g.dataset.go;
+    if (to === "home") go("home");
+    else if (to === "fav") { state.favOnly = true; go("preferiti"); }
+    else { state.favOnly = false; go("offerte"); }
+  });
+  let qTimer;
+  $("q").addEventListener("input", (e) => { $("clearQ").hidden = !e.target.value; clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = e.target.value; render(); }, 120); });
+  $("resSearch").addEventListener("submit", (e) => { e.preventDefault(); state.q = $("q").value; render(); $("q").blur(); });
+  $("clearQ").addEventListener("click", () => { state.q = ""; render(); $("q").focus(); });
+  $("cats").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) { state.cat = b.dataset.cat; render(); } });
+  $("channel").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { state.ch = b.dataset.ch; render(); } });
+  $("sort").addEventListener("change", (e) => { state.sort = e.target.value; render(); });
+  $("store").addEventListener("change", (e) => { state.store = e.target.value; render(); });
+  $("onlyDeals").addEventListener("change", (e) => { state.onlyDeals = e.target.checked; render(); });
+  $("reset").addEventListener("click", () => { Object.assign(state, { cat: "", q: "", store: "", ch: "", onlyDeals: false }); render(); });
+  $("grid").addEventListener("click", (e) => {
+    const f = e.target.closest(".fav"); if (!f) return;
+    const id = f.dataset.fav;
+    state.fav.has(id) ? state.fav.delete(id) : state.fav.add(id);
+    store.set(FAV_KEY, [...state.fav]);
+    const on = state.fav.has(id);
+    f.classList.toggle("on", on); f.setAttribute("aria-pressed", on); f.setAttribute("aria-label", on ? "Togli dai preferiti" : "Aggiungi ai preferiti");
+    $("favCount").textContent = state.fav.size || "";
+    if (state.favOnly) render();
+  });
+  new IntersectionObserver((es) => { if (es[0].isIntersecting && state.shown < state.list.length) more(); }, { rootMargin: "600px" }).observe($("more"));
+
+  if (window.paDesktop) { $("useGps").hidden = true; document.querySelector(".or").hidden = true; } // su Windows si sceglie il comune
+  $("useGps").addEventListener("click", () => {
+    const msg = $("gpsMsg");
+    if (!navigator.geolocation) { msg.textContent = "Posizione non disponibile: scrivi il tuo comune."; return; }
+    msg.textContent = "Cerco la tua posizione…";
+    navigator.geolocation.getCurrentPosition(
+      (p) => { msg.textContent = ""; setLocation({ name: "la tua posizione", lat: p.coords.latitude, lon: p.coords.longitude }); },
+      () => { msg.textContent = "Non riesco a leggere la posizione: scrivi il tuo comune qui accanto."; },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 6e5 });
+  });
+  let cTimer;
+  $("cityQ").addEventListener("input", () => { clearTimeout(cTimer); cTimer = setTimeout(suggestCities, 120); });
+  $("cityQ").addEventListener("keydown", (e) => {
+    const items = [...$("cityList").children];
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault(); citySel = Math.max(0, Math.min(cityMatches.length - 1, citySel + (e.key === "ArrowDown" ? 1 : -1)));
+      items.forEach((li, i) => li.classList.toggle("sel", i === citySel));
+    } else if (e.key === "Enter") { e.preventDefault(); pickCity(citySel >= 0 ? citySel : 0); }
+    else if (e.key === "Escape") $("cityList").hidden = true;
+  });
+  $("cityList").addEventListener("click", (e) => { const li = e.target.closest("li[data-i]"); if (li) pickCity(+li.dataset.i); });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".citybox")) $("cityList").hidden = true; });
+  $("radius").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) { state.radius = +b.dataset.r; showNearby(); } });
+  $("kinds").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) { state.kind = b.dataset.kind; renderStores(); } });
+  $("nearList").addEventListener("click", (e) => { const b = e.target.closest(".offers"); if (b) openResults({ store: b.dataset.chain, ch: "fisico" }); });
+  window.addEventListener("hashchange", route);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && state.updatedAt) setStatus(); });
+
+  /* ---------- Avvio: offerte salvate subito, poi aggiornamento ---------- */
+  if (state.loc) $("cityQ").placeholder = `Scrivi il tuo comune (ultimo: ${state.loc.name})`;
+  const cached = store.get(CACHE_KEY, null);
+  if (cached) { try { apply(prepare(cached)); } catch { /* catalogo salvato non valido */ } }
+  route();
+  refresh();
+}

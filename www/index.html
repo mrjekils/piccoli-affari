@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff6b57">
+<link rel="icon" href="icon.png">
+<title>Piccoli Affari</title>
+<meta name="claude:search" content="Anteprima dell app Piccoli Affari: offerte per neonati e bambini dai negozi italiani. Home colorata con il nome dell app, una grande barra di ricerca e le categorie; i risultati separano negozi fisici e solo online, e una sezione trova i negozi vicini a un comune o alla posizione.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- HOME -->
+<section id="home" class="view home">
+  <div class="hero">
+    <div class="hero-top">
+      <span id="homeStatus" class="pill" role="status">Caricamento…</span>
+      <button id="refresh" class="refresh" type="button" aria-label="Aggiorna le offerte"><span class="icon" aria-hidden="true">↻</span><span class="label">Aggiorna</span></button>
+    </div>
+    <h1 class="logo">Piccoli <span>Affari</span></h1>
+    <p class="tagline">Le offerte per neonati e bambini, tutte in un posto.</p>
+    <form id="homeSearch" class="bigsearch" role="search">
+      <label for="homeQ">Cosa vuoi cercare?</label>
+      <div class="field">
+        <input id="homeQ" type="search" placeholder="Es. pannolini, passeggino, omogeneizzati…" autocomplete="off" enterkeyhint="search">
+        <button type="submit">Cerca</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="wrap">
+    <h2>Sfoglia per categoria</h2>
+    <div id="catTiles" class="tiles"></div>
+
+    <h2>Negozi vicino a te</h2>
+    <div class="near-card">
+      <p>Trova farmacie, negozi per l'infanzia, giocattoli e supermercati nella tua zona.</p>
+      <div class="near-row">
+        <button id="useGps" class="btn sun" type="button">📍 Usa la mia posizione</button>
+        <span class="or">oppure</span>
+        <div class="citybox">
+          <input id="cityQ" type="search" placeholder="Scrivi il tuo comune" autocomplete="off" aria-label="Comune">
+          <ul id="cityList" class="citylist" role="listbox" hidden></ul>
+        </div>
+      </div>
+      <p id="gpsMsg" class="note" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<!-- RISULTATI -->
+<section id="results" class="view" hidden>
+  <header class="top">
+    <div class="topbar">
+      <button class="back" type="button" data-go="home" aria-label="Torna alla home">←</button>
+      <form id="resSearch" class="search" role="search">
+        <input id="q" type="search" placeholder="Cosa vuoi cercare?" autocomplete="off" enterkeyhint="search">
+        <button id="clearQ" class="clear" type="button" aria-label="Cancella ricerca" hidden>×</button>
+      </form>
+    </div>
+    <div id="channel" class="seg" aria-label="Tipo di negozio">
+      <button class="on" data-ch="" type="button">Tutti</button>
+      <button data-ch="fisico" type="button">🏬 Negozi fisici</button>
+      <button data-ch="online" type="button">🌐 Solo online</button>
+    </div>
+    <nav id="cats" class="chips" aria-label="Categorie"></nav>
+    <div class="tools">
+      <select id="sort" aria-label="Ordina">
+        <option value="discount">Sconto più alto</option>
+        <option value="price">Prezzo più basso</option>
+        <option value="recent">Più recenti</option>
+        <option value="name">Nome A–Z</option>
+      </select>
+      <select id="store" aria-label="Negozio"><option value="">Tutti i negozi</option></select>
+      <label class="toggle"><input id="onlyDeals" type="checkbox"> Solo sconti</label>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="count" class="count"></p>
+    <div id="grid" class="grid" aria-live="polite"></div>
+    <div id="more" class="more" hidden></div>
+    <div id="empty" class="empty" hidden>
+      <p class="big" aria-hidden="true">🍼</p>
+      <p id="emptyMsg">Nessuna offerta trovata.</p>
+      <button id="reset" class="btn" type="button">Azzera i filtri</button>
+    </div>
+  </main>
+</section>
+
+<!-- NEGOZI VICINI -->
+<section id="nearby" class="view" hidden>
+  <header class="top">
+    <div class="topbar">
+      <button class="back" type="button" data-go="home" aria-label="Torna alla home">←</button>
+      <h2 id="nearTitle" class="toptitle">Negozi vicini</h2>
+    </div>
+    <div id="radius" class="chips" aria-label="Distanza">
+      <button class="chip" data-r="3" type="button">3 km</button>
+      <button class="chip active" data-r="10" type="button">10 km</button>
+      <button class="chip" data-r="25" type="button">25 km</button>
+    </div>
+    <nav id="kinds" class="chips" aria-label="Tipo di negozio"></nav>
+  </header>
+  <main class="wrap">
+    <p id="nearCount" class="count"></p>
+    <ul id="nearList" class="stores"></ul>
+    <p class="attrib">Dati negozi © OpenStreetMap contributors (ODbL). La mappa può essere incompleta: un negozio vicino non garantisce prezzo o disponibilità.</p>
+  </main>
+</section>
+
+<nav class="tabs" aria-label="Sezioni">
+  <button class="tab" data-go="home" type="button"><span aria-hidden="true">🏠</span> Home</button>
+  <button class="tab" data-go="results" type="button"><span aria-hidden="true">🏷️</span> Offerte</button>
+  <button class="tab" data-go="fav" type="button"><span aria-hidden="true">♥</span> Preferiti <b id="favCount"></b></button>
+</nav>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

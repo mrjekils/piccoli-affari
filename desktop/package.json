@@ -1,0 +1,20 @@
+{
+  "name": "piccoli-affari",
+  "productName": "Piccoli Affari",
+  "version": "1.0.0",
+  "description": "Offerte per neonati e bambini",
+  "main": "main.js",
+  "author": "Piccoli Affari",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "it.piccoliaffari.app",
+    "productName": "Piccoli Affari",
+    "files": ["main.js", "preload.js", "www/**/*"],
+    "win": { "target": "nsis", "icon": "icon.png", "artifactName": "PiccoliAffari-Setup.${ext}" },
+    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "shortcutName": "Piccoli Affari" }
+  }
+}

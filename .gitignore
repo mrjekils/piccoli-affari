@@ -1,0 +1,6 @@
+node_modules/
+desktop/www/
+desktop/dist/
+android-app/www/
+android-app/android/
+__pycache__/
