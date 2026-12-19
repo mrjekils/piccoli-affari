@@ -126,6 +126,7 @@ def read_aldi():
 from additional_sources import collect
 from online_sources import collect_online, ONLINE_SOURCES
 from generic_sources import collect_generic, source_entries
+from flyer_offers import collect_flyers
 def read_sources():
  with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:return list(pool.map(check,specs))
 print('Raccolta parallela delle offerte...',flush=True)
@@ -136,6 +137,7 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
  extra_job=pool.submit(collect,get,classify,now)
  online_job=pool.submit(collect_online,get,classify,now)
  generic_job=pool.submit(collect_generic,get,classify,now)
+ flyer_job=pool.submit(collect_flyers,get,classify,now)
  jobs={pool.submit(collection,x):x for x in collections}
  for job in concurrent.futures.as_completed(jobs):
   try:
@@ -145,6 +147,7 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
  extra,states,extra_errors=extra_job.result();offers.extend(extra);errors.extend(extra_errors)
  online,online_states,online_errors=online_job.result();offers.extend(online);errors.extend(online_errors);states.update(online_states)
  g_rows,g_states,g_errors=generic_job.result();offers.extend(g_rows);errors.extend(g_errors);states.update(g_states)
+ f_rows,f_states,f_errors=flyer_job.result();offers.extend(f_rows);errors.extend(f_errors)
  sources=source_job.result()+[{**x,'checkedAt':now,'categories':[]} for x in ONLINE_SOURCES+source_entries()]
 for source in sources:
  if source['name'] in states:source.update(states[source['name']]);source['checkedAt']=now

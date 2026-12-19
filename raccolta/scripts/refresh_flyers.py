@@ -39,7 +39,7 @@ try:
   old=x.get('prezzoPrecedente');old=old if isinstance(old,(int,float)) else x['prezzo']
   condition=x.get('condizioni');condition=condition if condition and condition!='$undefined' else ''
   rows.append(dict(id='eurospin-flyer-'+hashlib.sha256(source.encode()).hexdigest()[:14],name=name,category=ns['classify']({'title':name},fallback),price=x['prezzo'],oldPrice=old,store='Eurospin',address='Filiale da verificare',image='',sourceUrl=source,flyerUrl=block['fonte'],sourceType='Volantino · lettura di Prezzi in Vista',priceScope='Prezzo riportato da fonte esterna · confermare in negozio',territory='Edizione del volantino indicata dalla fonte · validità locale da verificare',startsAt=start,endsAt=end,checkedAt=now,age=x.get('formato') if x.get('formato')!='$undefined' else '',offer=True,demo=False,conditions='Articolo letto da Prezzi in Vista, non estratto direttamente da Eurospin. Verifica prezzo e formato sul volantino ufficiale, pagina '+str(x['pagina'])+'. Non confermato nella filiale scelta. '+condition))
- d['products']=[p for p in d['products'] if p['store']!='Eurospin']+rows
+ d['products']=[p for p in d['products'] if not p['id'].startswith('eurospin-flyer-')]+rows
  states['Eurospin']={'extraction':'volantino_fonte_esterna','accessible':True,'emptyConfirmed':not rows,'startsAt':start,'endsAt':end,'note':('Nessuna offerta specifica per l’infanzia rilevata nel volantino letto. ' if not rows else '')+'Articoli letti da Prezzi in Vista; prezzi e filiale da confermare sul volantino ufficiale.','providerUrl':provider}
  print('Eurospin:',len(rows),'articoli da fonte esterna',flush=True)
 except Exception as e:errors.append('Eurospin: '+explain(e))
