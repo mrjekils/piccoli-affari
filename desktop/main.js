@@ -1,4 +1,11 @@
-const { app, BrowserWindow, shell, ipcMain, net } = require("electron");
+const { app, BrowserWindow, shell, ipcMain, net, protocol } = require("electron");
+const path = require("path");
+const { pathToFileURL } = require("url");
+
+// L'app viene servita da "app://local/" invece che da file://: così fetch() può leggere
+// i file inclusi (comuni, negozi, catalogo), cosa che con file:// non funziona.
+protocol.registerSchemesAsPrivileged([{ scheme: "app", privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
+const WWW = path.join(__dirname, "www");
 
 ipcMain.handle("pa-fetch", async (_e, url) => {
   if (typeof url !== "string" || !/^https:\/\/www\.promoqui\.it\//.test(url)) throw new Error("Indirizzo non consentito");
@@ -6,13 +13,12 @@ ipcMain.handle("pa-fetch", async (_e, url) => {
   if (!res.ok) throw new Error("HTTP " + res.status);
   return res.text();
 });
-const path = require("path");
 
 function createWindow() {
   const win = new BrowserWindow({
     width: 1200, height: 860, minWidth: 380, minHeight: 600,
     title: "Piccoli Affari", backgroundColor: "#fff8f0", autoHideMenuBar: true,
-    icon: path.join(__dirname, "www", "icon.png"),
+    icon: path.join(WWW, "icon.png"),
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true },
   });
   // I link ai negozi si aprono nel browser predefinito.
@@ -21,10 +27,18 @@ function createWindow() {
     return { action: "deny" };
   });
   win.webContents.on("will-navigate", (e, url) => {
-    if (!url.startsWith("file://")) { e.preventDefault(); if (/^https:\/\//.test(url)) shell.openExternal(url); }
+    if (!url.startsWith("app://local/")) { e.preventDefault(); if (/^https:\/\//.test(url)) shell.openExternal(url); }
   });
-  win.loadFile(path.join(__dirname, "www", "index.html"));
+  win.loadURL("app://local/index.html");
 }
 
-app.whenReady().then(createWindow);
+app.whenReady().then(() => {
+  protocol.handle("app", (req) => {
+    const rel = decodeURIComponent(new URL(req.url).pathname).replace(/^\/+/, "") || "index.html";
+    const file = path.normalize(path.join(WWW, rel));
+    if (!file.startsWith(WWW)) return new Response("Non trovato", { status: 404 });
+    return net.fetch(pathToFileURL(file).toString());
+  });
+  createWindow();
+});
 app.on("window-all-closed", () => app.quit());
