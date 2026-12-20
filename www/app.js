@@ -9,10 +9,13 @@
     set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* spazio pieno */ } },
   };
 
+  // Ogni categoria: due illustrazioni (piccola e grande) e il suo colore.
   const CAT_LOOK = {
-    "Pannolini e igiene": ["🧷", "#4aa3e8"], "Alimentari": ["🥣", "#ff8a4c"], "Giochi": ["🧸", "#9b7fe6"],
-    "Passeggini e viaggio": ["🚼", "#1fa996"], "Abbigliamento": ["👕", "#ff7eb0"], "Pappa e accessori": ["🍼", "#f2a50c"],
-    "Cameretta": ["🛏️", "#6c8cff"], "Sicurezza e salute": ["🩹", "#e5574a"], "Mamma": ["🤱", "#d16ba5"],
+    "Pannolini e igiene": ["🧷", "🫧", "#5bb4f5", "#3d8fe0"], "Abbigliamento": ["👕", "👚", "#ff8fc0", "#f0609e"],
+    "Alimentari": ["🥣", "🥄", "#ffa25c", "#f57a3a"], "Pappa e accessori": ["🍼", "🍼", "#ffc53d", "#f5a10c"],
+    "Giochi": ["🧸", "🧸", "#b394f5", "#8b6ce6"], "Mamma": ["🤱", "💗", "#e683c0", "#c9579f"],
+    "Passeggini e viaggio": ["🚼", "stroller", "#2fc2ab", "#14a08c"], "Cameretta": ["🛏️", "🌙", "#7f9dff", "#5874f0"],
+    "Sicurezza e salute": ["🩹", "🌡️", "#f56b5f", "#d9473b"],
   };
   const KIND_LOOK = {
     "Infanzia": ["🍼", "#ffe3d6"], "Giocattoli": ["🧸", "#ece4ff"], "Farmacia": ["💊", "#dff5ef"], "Igiene e cura": ["🧴", "#e2f0fd"],
@@ -109,7 +112,7 @@
     return d === 1 ? "ieri" : `${d} giorni fa`;
   }
   function setStatus(error) {
-    const it = (x) => x.toLocaleString("it-IT");
+    const it = (x) => x.toLocaleString("it-IT", { useGrouping: "always" });
     const fis = state.products.filter((p) => p.ch !== "online").length, onl = state.products.length - fis;
     const txt = state.loc ? `${it(fis)} offerte nei negozi di ${state.loc.name} · ${it(onl)} online` : `${it(state.products.length)} offerte`;
     $("homeStatus").textContent = error ? `${error} Offerte del ${ago(state.updatedAt)}` : `${txt} · aggiornate ${ago(state.updatedAt)}`;
@@ -176,6 +179,20 @@
     for (const p of state.products) if (!state.loc || p.ch !== "online") m.set(p.category, (m.get(p.category) || 0) + 1);
     return [...m].sort((a, b) => b[1] - a[1]);
   }
+  // Disegno del passeggino (non esiste un'emoji adatta).
+  function stroller() {
+    const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 64 64"); svg.setAttribute("class", "em l svg");
+    const parts = [
+      ["path", { d: "M10 30a22 22 0 0 1 22-22v22z", fill: "#ffb3cf" }],
+      ["path", { d: "M32 30H10c0 9 7 16 17 16h10c7 0 13-6 13-14v-2z", fill: "#ffffff" }],
+      ["path", { d: "M50 32V18c0-3 2-5 5-5h3", fill: "none", stroke: "#3c4a5a", "stroke-width": "3.5", "stroke-linecap": "round" }],
+      ["circle", { cx: "20", cy: "53", r: "6", fill: "#3c4a5a" }], ["circle", { cx: "20", cy: "53", r: "2.4", fill: "#cfd8e3" }],
+      ["circle", { cx: "42", cy: "53", r: "6", fill: "#3c4a5a" }], ["circle", { cx: "42", cy: "53", r: "2.4", fill: "#cfd8e3" }],
+    ];
+    for (const [tag, at] of parts) { const n = document.createElementNS(ns, tag); for (const k in at) n.setAttribute(k, at[k]); svg.append(n); }
+    return svg;
+  }
   function buildTiles() {
     const box = $("catTiles");
     const counts = catCounts();
@@ -185,9 +202,11 @@
       box.replaceChildren(p, b); return;
     }
     box.replaceChildren(...counts.map(([c, n]) => {
-      const [em, col] = CAT_LOOK[c] || ["🎈", "#ff6b57"];
-      const b = el("button", "tile"); b.type = "button"; b.style.background = col; b.dataset.cat = c;
-      b.append(el("span", "em", em), el("b", null, c), el("small", null, `${n} offerte`));
+      const [e1, e2, c1, c2] = CAT_LOOK[c] || ["🎈", "🎁", "#ff8a7a", "#ff6b57"];
+      const b = el("button", "tile"); b.type = "button"; b.style.background = `linear-gradient(150deg,${c1},${c2})`; b.dataset.cat = c;
+      const art = el("span", "art"); art.setAttribute("aria-hidden", "true"); art.append(el("span", "em s", e1), e2 === "stroller" ? stroller() : el("span", "em l", e2));
+      const foot = el("span", "foot"); foot.append(el("small", null, `${n.toLocaleString("it-IT")} offerte`), el("span", "go", "›"));
+      b.append(art, el("b", null, c), foot);
       return b;
     }));
   }

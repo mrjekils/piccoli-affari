@@ -16,11 +16,18 @@
 <!-- HOME -->
 <section id="home" class="view home">
   <div class="hero">
+    <div class="deco" aria-hidden="true">
+      <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
+      <span class="bub u1"></span><span class="bub u2"></span><span class="bub u3"></span>
+      <span class="cf c1"></span><span class="cf c2"></span><span class="cf c3"></span><span class="cf c4"></span><span class="cf c5"></span><span class="cf c6"></span><span class="cf c7"></span><span class="cf c8"></span>
+      <span class="spk k1">✦</span><span class="spk k2">✦</span><span class="spk k3">✦</span><span class="spk k4">✦</span>
+      <span class="emo e1">🌞</span><span class="emo e2">☁️</span><span class="emo e3">⭐</span><span class="emo e4">🍼</span><span class="emo e5">🧸</span>
+    </div>
     <div class="hero-top">
       <span id="homeStatus" class="pill" role="status">Caricamento…</span>
       <button id="refresh" class="refresh" type="button" aria-label="Aggiorna le offerte"><span class="icon" aria-hidden="true">↻</span><span class="label">Aggiorna</span></button>
     </div>
-    <h1 class="logo">Piccoli <span>Affari</span></h1>
+    <h1 class="logo">Piccoli Affari <svg class="sun" viewBox="0 0 64 64" aria-hidden="true"><g stroke="#ffb627" stroke-width="4" stroke-linecap="round"><path d="M32 3v8M32 53v8M3 32h8M53 32h8M11.5 11.5l5.7 5.7M46.8 46.8l5.7 5.7M11.5 52.5l5.7-5.7M46.8 17.2l5.7-5.7"/></g><circle cx="32" cy="32" r="17" fill="#ffd36b"/><circle cx="32" cy="33" r="13" fill="#ffe2c6"/><path d="M26 22c3-4 9-4 12 0" fill="none" stroke="#e0915a" stroke-width="2.4" stroke-linecap="round"/><circle cx="27" cy="32" r="1.9" fill="#4a3226"/><circle cx="37" cy="32" r="1.9" fill="#4a3226"/><circle cx="24" cy="37" r="2.4" fill="#ff9d9d" opacity=".7"/><circle cx="40" cy="37" r="2.4" fill="#ff9d9d" opacity=".7"/><path d="M28 38q4 4 8 0" fill="none" stroke="#c0574a" stroke-width="2.2" stroke-linecap="round"/></svg></h1>
 
     <div class="place">
       <label for="cityQ">📍 In quale paese cerchi?</label>
@@ -29,7 +36,7 @@
           <input id="cityQ" type="search" placeholder="Scrivi il tuo comune" autocomplete="off" aria-label="Comune">
           <ul id="cityList" class="citylist" role="listbox" hidden></ul>
         </div>
-        <button id="cityGo" class="gps go" type="button">Cerca</button>
+        <button id="cityGo" class="gps go" type="button"><svg class="mag" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Cerca</button>
         <button id="useGps" class="gps" type="button" aria-label="Usa la mia posizione">🎯</button>
       </div>
       <div id="placeNow" class="place-now" hidden>
@@ -46,7 +53,7 @@
       <label for="homeQ">Cosa vuoi cercare?</label>
       <div class="field">
         <input id="homeQ" type="search" placeholder="Es. pannolini, passeggino, omogeneizzati…" autocomplete="off" enterkeyhint="search">
-        <button type="submit">Cerca</button>
+        <button type="submit"><svg class="mag" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Cerca</button>
       </div>
     </form>
   </div>
@@ -57,7 +64,7 @@
       <span><b id="nearBtnTitle">Negozi con offerte vicino a te</b><small id="nearBtnSub"></small></span>
       <span aria-hidden="true">›</span>
     </button>
-    <h2>Sfoglia per categoria</h2>
+    <h2>Sfoglia per categoria <span aria-hidden="true">🌟</span></h2>
     <div id="catTiles" class="tiles"></div>
   </div>
 </section>
@@ -120,7 +127,7 @@
 <nav class="tabs" aria-label="Sezioni">
   <button class="tab" data-go="home" type="button"><span aria-hidden="true">🏠</span> Home</button>
   <button class="tab" data-go="results" type="button"><span aria-hidden="true">🏷️</span> Offerte</button>
-  <button class="tab" data-go="fav" type="button"><span aria-hidden="true">♥</span> Preferiti <b id="favCount"></b></button>
+  <button class="tab" data-go="fav" type="button"><span aria-hidden="true">💗</span> Preferiti <b id="favCount"></b></button>
 </nav>
 
 <dialog id="cmp" class="cmp">
