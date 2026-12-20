@@ -47,15 +47,18 @@
       .filter((p) => p && p.name && typeof p.price === "number" && !p.demo)
       .filter((p) => !p.endsAt || Date.parse(p.endsAt) >= now - 864e5)
       .filter((p) => !p.checkedAt || now - Date.parse(p.checkedAt) < 21 * 864e5)
+      .map((p) => ({ ...p, name: fix(p.name), store: fix(p.store) || "Negozio" }))
+      .filter((p) => PASearch.isKid(p.name, p.store)) // via gli articoli che non sono per bambini o neonati
       .map((p) => {
-        const name = fix(p.name), st = fix(p.store), category = fix(p.category) || "Altro";
+        const name = p.name, st = p.store, category = PASearch.classify(name, st, fix(p.category) || "Altro");
         const ch = p.channel === "online" || ONLINE.has(st.toLowerCase()) ? "online" : p.flyer ? "volantino" : "fisico";
-        return { ...p, name, store: st, category, ch, d: discount(p), key: norm(`${name} ${st} ${category}`), t: Date.parse(p.checkedAt) || 0 };
+        return { ...p, name, store: st, category, ch, d: discount(p), ...PASearch.index(name, p.brand), g: PASearch.groupKey(name), t: Date.parse(p.checkedAt) || 0 };
       });
     return { products, updatedAt: catalog.updatedAt || null };
   }
   function apply(data) {
     state.all = data.products; state.updatedAt = data.updatedAt;
+    state.vocab = new Set(); for (const p of state.all) for (const w of p.stems) state.vocab.add(w);
     if (state.loc && state.stores.length) matchStores();
     applyVisible();
   }
@@ -210,18 +213,27 @@
     $("channel").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.ch === state.ch));
   }
   function filtered() {
-    const terms = norm(state.q).split(/\s+/).filter(Boolean);
-    const list = state.products.filter((p) =>
-      (!state.favOnly || state.fav.has(p.id)) && (!state.cat || p.category === state.cat) &&
-      (!state.store || p.store === state.store) && (!state.storeSet || state.storeSet.has(p.store)) && (!state.ch || p.ch === state.ch) &&
-      (!state.onlyDeals || p.d > 0) && terms.every((t) => p.key.includes(t)));
+    const qt = PASearch.query(state.q, state.vocab);
+    const list = [];
+    for (const p of state.products) {
+      if ((state.favOnly && !state.fav.has(p.id)) || (state.cat && p.category !== state.cat) ||
+        (state.store && p.store !== state.store) || (state.storeSet && !state.storeSet.has(p.store)) || (state.ch && p.ch !== state.ch) ||
+        (state.onlyDeals && !(p.d > 0))) continue;
+      const sc = PASearch.score(p, qt);
+      if (sc > 0) { p.sc = sc; list.push(p); }
+    }
     const by = {
       discount: (a, b) => b.d - a.d || a.price - b.price, price: (a, b) => a.price - b.price,
       recent: (a, b) => b.t - a.t, name: (a, b) => a.name.localeCompare(b.name, "it"),
     }[state.sort];
-    return list.sort(by);
+    list.sort(qt.length ? (a, b) => b.sc - a.sc || by(a, b) : by);
+    // Lo stesso articolo venduto da più negozi diventa una scheda sola, con il prezzo migliore davanti.
+    const groups = new Map();
+    for (const p of list) { const k = p.g || p.id; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
+    return [...groups.values()].map((items) => items.sort((a, b) => a.price - b.price));
   }
-  function card(p) {
+  function card(items) {
+    const p = items[0];
     const c = el("article", "card");
     const a = el("a"); a.href = /^https:\/\//.test(p.sourceUrl || "") ? p.sourceUrl : "#"; a.target = "_blank"; a.rel = "noopener noreferrer"; a.title = p.name;
     const th = el("div", "thumb");
@@ -236,6 +248,12 @@
     const meta = el("div", "meta");
     meta.append(el("span", "store", p.store), el("span", "kind", { online: "🌐 Online", volantino: "📰 Volantino", fisico: "🏬 Negozio" }[p.ch]));
     body.append(el("div", "name", p.name), pr, meta);
+    const shops = new Set(items.map((x) => x.store));
+    if (shops.size > 1) {
+      const cmp = el("button", "compare", `In ${shops.size} negozi · confronta prezzi`); cmp.type = "button";
+      cmp.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); compare(items); });
+      body.append(cmp);
+    }
     if (p.endsAt) body.append(el("div", "meta", "Fino al " + new Date(p.endsAt).toLocaleDateString("it-IT", { day: "numeric", month: "short" })));
     a.append(th, body); c.append(a);
     if (p.d > 0) c.append(el("span", "badge", `-${p.d}%`));
@@ -245,12 +263,25 @@
     c.append(f);
     return c;
   }
+  function compare(items) {
+    const d = $("cmp"), list = $("cmpList");
+    $("cmpTitle").textContent = items[0].name;
+    list.replaceChildren(...items.map((x) => {
+      const li = el("li"), a = el("a");
+      a.href = /^https:\/\//.test(x.sourceUrl || "") ? x.sourceUrl : "#"; a.target = "_blank"; a.rel = "noopener noreferrer";
+      const left = el("span", "cmp-shop"); left.append(el("b", null, x.store), el("small", null, { online: "🌐 Online", volantino: "📰 Volantino", fisico: "🏬 Negozio" }[x.ch]));
+      const right = el("span", "cmp-price", eur.format(x.price));
+      if (x.d > 0) right.append(el("small", "old", eur.format(x.oldPrice)));
+      a.append(left, right); li.append(a); return li;
+    }));
+    d.showModal ? d.showModal() : d.setAttribute("open", "");
+  }
   function render() {
     syncControls();
     state.list = filtered(); state.shown = 0;
     $("grid").replaceChildren();
     const n = state.list.length;
-    $("count").textContent = state.favOnly ? `${n} ${n === 1 ? "preferito" : "preferiti"}` : `${n.toLocaleString("it-IT")} ${n === 1 ? "offerta" : "offerte"}`;
+    $("count").textContent = state.favOnly ? `${n} ${n === 1 ? "preferito" : "preferiti"}` : `${n.toLocaleString("it-IT")} ${n === 1 ? "articolo" : "articoli"} in offerta`;
     $("empty").hidden = n > 0 || !state.products.length;
     $("emptyMsg").textContent = state.favOnly && !state.fav.size ? "Tocca ♥ su un'offerta per salvarla qui."
       : state.ch === "volantino" && !state.products.some((p) => p.ch === "volantino") ? "Le offerte dei volantini si caricano dopo “Aggiorna” nell'app (servono 10-20 secondi)."
@@ -261,7 +292,7 @@
   }
   function more() {
     const next = state.list.slice(state.shown, state.shown + PAGE);
-    const frag = document.createDocumentFragment(); next.forEach((p) => frag.append(card(p)));
+    const frag = document.createDocumentFragment(); next.forEach((g) => frag.append(card(g)));
     $("grid").append(frag); state.shown += next.length;
     $("more").hidden = state.shown >= state.list.length;
   }

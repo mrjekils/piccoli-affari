@@ -123,8 +123,15 @@
   <button class="tab" data-go="fav" type="button"><span aria-hidden="true">♥</span> Preferiti <b id="favCount"></b></button>
 </nav>
 
+<dialog id="cmp" class="cmp">
+  <form method="dialog"><button class="cmp-x" aria-label="Chiudi">✕</button></form>
+  <h3 id="cmpTitle"></h3>
+  <p class="cmp-sub">Stesso articolo, prezzi dal più basso</p>
+  <ul id="cmpList"></ul>
+</dialog>
 <script src="config.js"></script>
 <script src="flyers.js"></script>
+<script src="search.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

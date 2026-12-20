@@ -158,3 +158,17 @@ h1,h2,.toptitle,.logo{font-family:Fredoka,"Baloo 2",system-ui,sans-serif}
 .tab b{font-size:11px;background:var(--fav);color:#fff;border-radius:999px;padding:1px 6px;margin-left:2px}
 .tab b:empty{display:none}
 .note-empty{grid-column:1/-1;margin:0;color:var(--muted)}
+
+.compare{margin-top:6px;align-self:flex-start;border:0;background:#e6f7f5;color:#0b7a6f;font:inherit;font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 10px;cursor:pointer}
+.compare:hover{background:#d2f0ec}
+.cmp{border:0;border-radius:18px;padding:18px 18px 12px;max-width:440px;width:calc(100% - 32px);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.cmp::backdrop{background:rgba(30,20,40,.45)}
+.cmp h3{margin:0 28px 2px 0;font-size:17px;line-height:1.3}
+.cmp-sub{margin:0 0 10px;color:#777;font-size:13px}
+.cmp-x{position:absolute;top:10px;right:10px;border:0;background:#f2f2f2;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:14px}
+.cmp ul{list-style:none;margin:0;padding:0;max-height:60vh;overflow:auto}
+.cmp li a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid #eee;color:inherit;text-decoration:none}
+.cmp li:first-child a{border-top:0}
+.cmp li:first-child .cmp-price{color:#0b7a6f}
+.cmp-shop{display:flex;flex-direction:column}.cmp-shop small{color:#888;font-size:12px}
+.cmp-price{font-weight:700;text-align:right;display:flex;flex-direction:column}.cmp-price .old{font-weight:400;color:#999;text-decoration:line-through;font-size:12px}
