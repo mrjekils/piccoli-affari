@@ -24,10 +24,11 @@
   };
   const ONLINE = new Set((CFG.onlineOnly || []).map((s) => s.toLowerCase()));
 
+  // All'avvio si parte sempre da tutta Italia (loc: null), anche se prima era stato scelto un paese.
   const state = {
     products: [], updatedAt: null, cat: "", q: "", store: "", ch: "", sort: "discount", onlyDeals: false,
     favOnly: false, shown: 0, list: [], fav: new Set(store.get(FAV_KEY, [])),
-    loc: null, // all'avvio si parte sempre da tutta Italia radius: store.get("pa.radius", 10), local: null, all: [], storeSet: null, nearShown: [], kind: "", stores: [], places: null,
+    loc: null, radius: store.get("pa.radius", 10), local: null, all: [], storeSet: null, nearShown: [], kind: "", stores: [], places: null,
   };
 
   // Alcuni testi delle fonti arrivano con la codifica rovinata (es. "TigotÃ ").
@@ -123,7 +124,7 @@
     for (const url of urls) {
       try {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 15000);
+        const timer = setTimeout(() => ctrl.abort(), 30000);
         const res = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), { signal: ctrl.signal, cache: "no-store" });
         clearTimeout(timer);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -152,21 +153,22 @@
       if (res) { flyers = res; store.set(FLY_KEY, res); }
     } catch { /* volantini non raggiungibili: restano gli ultimi letti */ }
     flyersBusy = false;
-    rebuild(); setStatus();
+    try { rebuild(); setStatus(); } catch (err) { console.error("Errore nel mostrare i volantini", err); }
   }
   async function refresh(e) {
     const manual = !!e;
     const btn = $("refresh");
     if (btn.disabled) return;
     btn.disabled = true; btn.classList.add("busy"); btn.querySelector(".label").textContent = "Aggiorno…";
-    try {
-      const json = await fetchCatalog();
+    let json = null;
+    try { json = await fetchCatalog(); }
+    catch { setStatus(navigator.onLine === false ? "Sei offline." : "Aggiornamento non riuscito."); }
+    if (json) {
       if (!base || !json.updatedAt || !base.updatedAt || Date.parse(json.updatedAt) >= Date.parse(base.updatedAt)) {
         base = json; store.set(CACHE_KEY, json);
       }
-      rebuild();
-    } catch {
-      setStatus(navigator.onLine === false ? "Sei offline." : "Aggiornamento non riuscito.");
+      // Un errore nel disegnare la pagina non deve sembrare un aggiornamento fallito.
+      try { rebuild(); } catch (err) { console.error("Errore nel mostrare le offerte", err); }
     }
     // Il catalogo è pronto: il pulsante torna subito disponibile, i volantini si leggono in sottofondo.
     btn.disabled = false; btn.classList.remove("busy"); btn.querySelector(".label").textContent = "Aggiorna";
@@ -340,7 +342,7 @@
     $("more").hidden = state.shown >= state.list.length;
   }
   function openResults(opts = {}) {
-    Object.assign(state, { cat: "", q: "", store: "", storeSet: null, ch: state.loc && state.products.some((p) => p.ch === "volantino") ? "volantino" : "", onlyDeals: false, favOnly: false }, opts);
+    Object.assign(state, { cat: "", q: "", store: "", storeSet: null, ch: "", onlyDeals: false, favOnly: false }, opts);
     go(state.favOnly ? "preferiti" : "offerte");
   }
 

@@ -2,9 +2,10 @@
 // Offerte dei VOLANTINI dei negozi (anche quelli in PDF), trascritte da PromoQui.
 // PromoQui blocca i server, quindi le legge direttamente l'app (Windows e Android) dal computer o telefono dell'utente.
 window.PAFlyers = (() => {
-  const KEYWORDS = ["pannolini", "pannolini-mutandina", "salviette-umidificate", "omogeneizzati", "latte-in-polvere", "latte-crescita",
-    "pastina", "biscotti-per-bambini", "liofilizzati", "biberon", "passeggini", "seggiolini-auto", "giochi", "lego", "peluche",
-    "bambole", "puzzle", "plasmon", "mellin", "pampers", "huggies", "chicco", "abbigliamento-bambino", "shampoo-bambini"];
+  // Pagine di PromoQui che esistono davvero (controllate il 20/12/2026; quelle inesistenti davano errore 404).
+  const KEYWORDS = ["pannolini", "salviettine", "omogeneizzati", "latte-in-polvere", "pastina", "biscotti-plasmon", "biberon",
+    "passeggini", "seggiolini-auto", "lego", "peluche", "bambole", "puzzle", "plasmon", "mellin", "humana", "aptamil", "pampers",
+    "huggies", "chicco", "fissan", "mustela", "abbigliamento-bambini", "abbigliamento-neonato"];
   const CITIES = { roma: [41.9, 12.49], milano: [45.46, 9.19], napoli: [40.85, 14.27], torino: [45.07, 7.69], palermo: [38.12, 13.36],
     bari: [41.12, 16.87], firenze: [43.77, 11.25], bologna: [44.49, 11.34], cagliari: [39.22, 9.12], sassari: [40.73, 8.56],
     catania: [37.5, 15.09], verona: [45.44, 10.99], genova: [44.41, 8.93], venezia: [45.44, 12.33], pescara: [42.46, 14.21],
