@@ -69,21 +69,35 @@
   }
   // Offerte visibili: con un paese scelto, solo quelle dei volantini dei negozi presenti in zona (niente negozi online).
   function applyVisible() {
-    state.products = state.loc ? state.all.filter((p) => p.ch === "volantino" && state.local && state.local.has(p.store)) : state.all;
+    const ed = nearestEdition();
+    state.products = state.loc ? state.all.filter((p) => p.ch === "volantino" && state.local && state.local.has(p.store) && editionOk(p, ed)) : state.all;
     $("channel").hidden = !!state.loc;
     if (state.loc) state.ch = "";
     buildTiles(); buildFilters(); if (view === "results") render(); if (view === "nearby") renderStores();
     setStatus(); placeUI();
   }
+  // Abbinamento tra il nome del negozio dell'offerta e i negozi della zona.
+  // Si confrontano parole intere: "Conad" va con "Conad City", ma "Ipercoop" NON va con "Coop".
   const squash = (x) => norm(x).replace(/[^a-z0-9]/g, "");
-  const GENERIC = new Set(["farmacia", "parafarmacia", "supermercato", "market", "minimarket", "alimentari", "tabacchi", "negozio", "store", "discount"]);
-  const same = (a, b) => !!a && !!b && (a === b || (b.length >= 4 && !GENERIC.has(b) && a.includes(b)) || (a.length >= 4 && !GENERIC.has(a) && b.includes(a)));
+  const GENERIC = new Set(["farmacia", "parafarmacia", "supermercato", "market", "minimarket", "alimentari", "tabacchi", "negozio", "store", "discount", "iper", "super"]);
+  const NOISE = new Set(["e", "di", "la", "il", "lo", "le", "del", "della", "srl", "spa", "snc", "sas", "the"]);
+  const toks = (x) => norm(x).replace(/&/g, " e ").split(/[^a-z0-9]+/).filter((w) => w && !NOISE.has(w));
+  function sameShop(offer, shopNames) {
+    const o = toks(offer); if (!o.length || (o.length === 1 && GENERIC.has(o[0]))) return false;
+    const so = squash(offer);
+    return shopNames.some((n) => { if (!n) return false; if (squash(n) === so) return true; const t = new Set(toks(n)); return o.every((w) => t.has(w)); });
+  }
+  // Edizione locale del volantino: un'offerta letta per un'altra città non vale qui.
+  function nearestEdition() {
+    const C = window.PAFlyers && window.PAFlyers.CITIES; if (!C || !state.loc) return null;
+    let best = null, bd = Infinity;
+    for (const [k, [la, lo]] of Object.entries(C)) { const d = (la - state.loc.lat) ** 2 + (lo - state.loc.lon) ** 2; if (d < bd) { bd = d; best = k; } }
+    return best;
+  }
+  const editionOk = (p, ed) => !/^Zona /.test(p.territory || "") || p.territory.slice(5).toLowerCase() === ed;
   function matchStores() {
-    const names = [...new Set(state.all.filter((p) => p.ch === "volantino").map((p) => p.store))].map((n) => [n, squash(n)]);
-    for (const s of state.stores) {
-      const keys = [squash(s.chain || ""), squash(s.name)];
-      s.offers = names.filter(([, k]) => keys.some((x) => same(k, x))).map(([n]) => n);
-    }
+    const names = [...new Set(state.all.filter((p) => p.ch === "volantino").map((p) => p.store))];
+    for (const s of state.stores) s.offers = names.filter((n) => sameShop(n, [s.chain || "", s.name]));
     state.local = new Set(state.stores.flatMap((s) => s.offers));
   }
   let localReq = 0;
@@ -396,8 +410,8 @@
   }
   function renderStores() {
     if (!state.loc) return;
-    const list = state.stores.filter((s) => s.offers && s.offers.length);
     const count = (s) => state.products.filter((p) => s.offers.includes(p.store)).length;
+    const list = state.stores.filter((s) => s.offers && s.offers.length && count(s) > 0);
     $("nearCount").textContent = list.length ? `${list.length} negozi con offerte entro ${state.radius} km` : `Nessun negozio con offerte entro ${state.radius} km: aumenta la distanza dalla Home.`;
     $("nearList").replaceChildren(...list.slice(0, 200).map((s, i) => {
       const [em, bg] = KIND_LOOK[s.kind] || ["🏪", "#efefef"];
