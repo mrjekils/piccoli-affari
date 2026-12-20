@@ -13,7 +13,7 @@ SHOPS = [
  {'name': 'Trudi', 'type': 'woo', 'base': 'https://www.trudi.com', 'channel': 'online', 'fallback': 'Giochi', 'group': 'Infanzia',
   'note': 'Negozio ufficiale online di peluche e giochi Trudi.'},
  {'name': 'Mister Toys', 'type': 'prestashop', 'channel': 'online', 'fallback': 'Giochi', 'group': 'Giocattoli',
-  'note': 'Negozio online di giocattoli.', 'item': 'js-product-miniature', 'pages': ['https://www.mistertoysmegastore.com/offerte']},
+  'note': 'Negozio online di giocattoli.', 'item': 'js-product-miniature', 'pages': ['https://www.mistertoysmegastore.com/offerte'] + [f'https://www.mistertoysmegastore.com/offerte?page={i}' for i in range(2, 9)]},
  {'name': 'Infanzia Store', 'type': 'prestashop', 'channel': 'online', 'fallback': 'Passeggini e viaggio', 'group': 'Infanzia',
   'note': 'Negozio online di prima infanzia.', 'item': 'class="product-container"',
   'pages': ['https://www.infanziastore.it/riduzione-prezzi'] + [f'https://www.infanziastore.it/riduzione-prezzi?p={i}' for i in range(2, 6)]},
@@ -157,6 +157,8 @@ def collect_generic(get, classify, now):
  def prestashop(shop):
   def page(u):
    raw = get(u); rows = []
+   if raw.lstrip().startswith('{'):  # alcuni PrestaShop rispondono in JSON se la richiesta accetta JSON
+    data = json.loads(raw); raw = data.get('rendered_products') or data.get('rendered_products_top', '') or ''
    parts = raw.split(shop['item'])[1:]
    for chunk in parts:
     chunk = chunk[:15000]
