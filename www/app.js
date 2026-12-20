@@ -253,10 +253,32 @@
   }
   // Sulle schede: "Volantino" per gli articoli del volantino, "Online" per tutto il resto (offerte lette dai siti dei negozi).
   const kindLabel = (p) => p.ch === "volantino" ? "📰 Volantino" : "🌐 Online";
+  // Articoli del volantino: si apre l'immagine dentro l'app. Articoli online: si apre la pagina del negozio.
+  function link(a, p) {
+    if (p.ch === "volantino") {
+      a.href = "#"; a.addEventListener("click", (e) => { e.preventDefault(); showFlyer(p); });
+    } else { a.href = /^https:\/\//.test(p.sourceUrl || "") ? p.sourceUrl : "#"; a.target = "_blank"; a.rel = "noopener noreferrer"; }
+  }
+  function showFlyer(p) {
+    const d = $("pic"), box = $("picImg");
+    if ($("cmp").open) $("cmp").close();
+    box.replaceChildren();
+    if (p.image && /^https:\/\//.test(p.image)) {
+      const img = el("img"); img.alt = p.name; img.referrerPolicy = "no-referrer"; img.src = p.image;
+      img.addEventListener("error", () => img.replaceWith(el("span", "ph", "🧸")));
+      box.append(img);
+    } else box.append(el("span", "ph", "🧸"));
+    $("picName").textContent = p.name;
+    const pr = $("picPrice"); pr.replaceChildren(el("span", "price", eur.format(p.price)));
+    if (p.d > 0) pr.append(el("span", "old", eur.format(p.oldPrice)), el("span", "badge-in", `-${p.d}%`));
+    const when = p.endsAt ? " · fino al " + new Date(p.endsAt).toLocaleDateString("it-IT", { day: "numeric", month: "long" }) : "";
+    $("picMeta").textContent = `📰 Volantino ${p.store}${when}`;
+    d.showModal ? d.showModal() : d.setAttribute("open", "");
+  }
   function card(items) {
     const p = items[0];
     const c = el("article", "card");
-    const a = el("a"); a.href = /^https:\/\//.test(p.sourceUrl || "") ? p.sourceUrl : "#"; a.target = "_blank"; a.rel = "noopener noreferrer"; a.title = p.name;
+    const a = el("a"); link(a, p); a.title = p.name;
     const th = el("div", "thumb");
     if (p.image && /^https:\/\//.test(p.image)) {
       const img = el("img"); img.loading = "lazy"; img.decoding = "async"; img.alt = ""; img.referrerPolicy = "no-referrer"; img.src = p.image;
@@ -289,7 +311,7 @@
     $("cmpTitle").textContent = items[0].name;
     list.replaceChildren(...items.map((x) => {
       const li = el("li"), a = el("a");
-      a.href = /^https:\/\//.test(x.sourceUrl || "") ? x.sourceUrl : "#"; a.target = "_blank"; a.rel = "noopener noreferrer";
+      link(a, x);
       const left = el("span", "cmp-shop"); left.append(el("b", null, x.store), el("small", null, kindLabel(x)));
       const right = el("span", "cmp-price", eur.format(x.price));
       if (x.d > 0) right.append(el("small", "old", eur.format(x.oldPrice)));

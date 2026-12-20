@@ -203,3 +203,11 @@ h1,h2,.toptitle,.logo{font-family:Fredoka,"Baloo 2",system-ui,sans-serif}
   .logo{font-size:40px;margin:20px auto 16px}.pill{font-size:12px}
 }
 .kind.vol{background:#fff1c9;color:#7a5200;font-weight:600}.kind.onl{background:#e2f0fd;color:#1d5f99;font-weight:600}
+.pic{max-width:520px}
+.pic-img{display:grid;place-items:center;background:#fff;border-radius:12px;margin:26px 0 12px;min-height:200px}
+.pic-img img{max-width:100%;max-height:60vh;object-fit:contain;display:block}
+.pic-img .ph{font-size:80px}
+.pic .prices{display:flex;align-items:baseline;gap:8px;margin:6px 0}
+.pic .price{font-size:24px;font-weight:700}
+.badge-in{background:var(--deal);color:#fff;font-weight:700;font-size:13px;border-radius:10px;padding:2px 8px}
+.pic .cmp-sub{margin-top:4px}
