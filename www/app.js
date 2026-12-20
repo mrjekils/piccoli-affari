@@ -1,7 +1,7 @@
 "use strict";
 {
   const CFG = window.PA_CONFIG || {};
-  const CACHE_KEY = "pa.catalog.v1", FAV_KEY = "pa.favorites", LOC_KEY = "pa.location", FLY_KEY = "pa.flyers.v1";
+  const CACHE_KEY = "pa.catalog.v1", FAV_KEY = "pa.favorites", FAVDATA_KEY = "pa.favdata", NOTIFIED_KEY = "pa.notified", LOC_KEY = "pa.location", FLY_KEY = "pa.flyers.v1";
   const PAGE = 48;
   const $ = (id) => document.getElementById(id);
   const store = {
@@ -11,11 +11,11 @@
 
   // Ogni categoria: due illustrazioni (piccola e grande) e il suo colore.
   const CAT_LOOK = {
-    "Pannolini e igiene": ["🧷", "🫧", "#5bb4f5", "#3d8fe0"], "Abbigliamento": ["👕", "👚", "#ff8fc0", "#f0609e"],
-    "Alimentari": ["🥣", "🥄", "#ffa25c", "#f57a3a"], "Pappa e accessori": ["🍼", "🍼", "#ffc53d", "#f5a10c"],
-    "Giochi": ["🧸", "🧸", "#b394f5", "#8b6ce6"], "Mamma": ["🤱", "💗", "#e683c0", "#c9579f"],
-    "Passeggini e viaggio": ["🚼", "stroller", "#2fc2ab", "#14a08c"], "Cameretta": ["🛏️", "🌙", "#7f9dff", "#5874f0"],
-    "Sicurezza e salute": ["🩹", "🌡️", "#f56b5f", "#d9473b"],
+    "Pannolini e igiene": ["🧷", "🦆", "#5bb4f5", "#3d8fe0"], "Abbigliamento": ["👕", "🧦", "#ff8fc0", "#f0609e"],
+    "Alimentari": ["🫙", "🥄", "#ffa25c", "#f57a3a"], "Pappa e accessori": ["🍼", "🥣", "#ffc53d", "#f5a10c"],
+    "Giochi": ["🧩", "🧸", "#b394f5", "#8b6ce6"], "Mamma": ["💕", "🎀", "#e683c0", "#c9579f"],
+    "Passeggini e viaggio": ["🚼", "stroller", "#2fc2ab", "#14a08c"], "Cameretta": ["🌙", "🛏️", "#7f9dff", "#5874f0"],
+    "Sicurezza e salute": ["🌡️", "🩹", "#f56b5f", "#d9473b"],
   };
   const KIND_LOOK = {
     "Infanzia": ["🍼", "#ffe3d6"], "Giocattoli": ["🧸", "#ece4ff"], "Farmacia": ["💊", "#dff5ef"], "Igiene e cura": ["🧴", "#e2f0fd"],
@@ -65,6 +65,7 @@
     state.vocab = new Set(); for (const p of state.all) for (const w of p.stems) state.vocab.add(w);
     if (state.loc && state.stores.length) matchStores();
     applyVisible();
+    try { checkExpiring(); } catch (err) { console.error(err); }
   }
   // Offerte visibili: con un paese scelto, solo quelle dei volantini dei negozi presenti in zona (niente negozi online).
   function applyVisible() {
@@ -239,7 +240,7 @@
   function filtered() {
     const qt = PASearch.query(state.q, state.vocab);
     const list = [];
-    for (const p of state.products) {
+    for (const p of (state.favOnly ? state.all : state.products)) {
       if ((state.favOnly && !state.fav.has(p.id)) || (state.cat && p.category !== state.cat) ||
         (state.store && p.store !== state.store) || (state.storeSet && !state.storeSet.has(p.store)) || (state.ch && (state.ch === "online" ? p.ch === "volantino" : p.ch !== state.ch)) ||
         (state.onlyDeals && !(p.d > 0))) continue;
@@ -302,7 +303,10 @@
       cmp.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); compare(items); });
       body.append(cmp);
     }
-    if (p.endsAt) body.append(el("div", "meta", "Fino al " + new Date(p.endsAt).toLocaleDateString("it-IT", { day: "numeric", month: "short" })));
+    if (p.endsAt) {
+      const d = daysLeft(p.endsAt);
+      body.append(el("div", "meta" + (d <= 1 ? " ending" : ""), d === 0 ? "⏰ Scade oggi" : d === 1 ? "⏰ Scade domani" : "Fino al " + new Date(p.endsAt).toLocaleDateString("it-IT", { day: "numeric", month: "short" })));
+    }
     a.append(th, body); c.append(a);
     if (p.d > 0) c.append(el("span", "badge", `-${p.d}%`));
     const on = state.fav.has(p.id);
@@ -437,6 +441,55 @@
     setLocation({ name: p.n, lat: p.la, lon: p.lo });
   }
 
+  /* ---------- Avvisi: preferiti che stanno per scadere ---------- */
+  let favData = store.get(FAVDATA_KEY, {});
+  const dayStart = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
+  // Giorni che mancano alla fine dell'offerta: 1 = scade domani, 0 = scade oggi.
+  const daysLeft = (endsAt) => Math.round((dayStart(endsAt) - dayStart(Date.now())) / 864e5);
+  const hashId = (s) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h) % 2000000000 + 1; };
+  // Sul telefono l'avviso arriva anche ad app chiusa (notifica programmata); su Windows arriva quando l'app è aperta.
+  const Reminders = {
+    plugin: () => window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.LocalNotifications,
+    async schedule(id, f) {
+      const LN = this.plugin(); if (!LN || !f.endsAt) return;
+      const at = new Date(dayStart(f.endsAt) - 864e5); at.setHours(9, 0, 0, 0);
+      if (at.getTime() < Date.now()) return;
+      try {
+        const perm = await LN.requestPermissions(); if (perm.display !== "granted") return;
+        await LN.schedule({ notifications: [{ id: hashId(id), title: "⏰ Domani scade un tuo preferito", body: `${f.name} · ${f.store} · ${eur.format(f.price)}`, schedule: { at, allowWhileIdle: true } }] });
+      } catch (e) { console.warn("Notifica non programmata", e); }
+    },
+    async cancel(id) { const LN = this.plugin(); if (!LN) return; try { await LN.cancel({ notifications: [{ id: hashId(id) }] }); } catch {} },
+  };
+  function checkExpiring() {
+    // aggiorna le date dei preferiti con quelle del catalogo più recente
+    for (const id of state.fav) { const p = state.all.find((x) => x.id === id); if (p) favData[id] = { name: p.name, store: p.store, price: p.price, endsAt: p.endsAt || null }; }
+    for (const id of Object.keys(favData)) if (!state.fav.has(id)) delete favData[id];
+    store.set(FAVDATA_KEY, favData);
+    const soon = [...state.fav].map((id) => [id, favData[id]]).filter(([, f]) => f && f.endsAt && daysLeft(f.endsAt) >= 0 && daysLeft(f.endsAt) <= 1);
+    $("favCount").textContent = state.fav.size || "";
+    $("favAlert").hidden = !soon.length;
+    const notified = store.get(NOTIFIED_KEY, {});
+    const fresh = soon.filter(([id, f]) => notified[id] !== f.endsAt);
+    if (!fresh.length) return;
+    const box = $("toastList");
+    box.replaceChildren(...fresh.map(([, f]) => {
+      const li = el("li"); const d = daysLeft(f.endsAt);
+      li.append(el("b", null, f.name), el("span", null, `${f.store} · ${eur.format(f.price)} · ${d === 0 ? "scade oggi" : "scade domani"}`));
+      return li;
+    }));
+    $("toastTitle").textContent = fresh.length === 1 ? "⏰ Un tuo preferito sta per scadere" : `⏰ ${fresh.length} preferiti stanno per scadere`;
+    $("toast").hidden = false;
+    if (window.paDesktop && "Notification" in window) {
+      try { new Notification($("toastTitle").textContent, { body: fresh.map(([, f]) => f.name).join("\n") }); } catch {}
+    }
+    for (const [id, f] of fresh) notified[id] = f.endsAt;
+    store.set(NOTIFIED_KEY, notified);
+  }
+  $("toastClose").addEventListener("click", () => { $("toast").hidden = true; });
+  $("toastGo").addEventListener("click", () => { $("toast").hidden = true; state.favOnly = true; go("preferiti"); });
+  setInterval(() => { try { checkExpiring(); } catch {} }, 60 * 6e4);
+
   /* ---------- Navigazione ---------- */
   let view = "home";
   const ROUTES = { "": "home", home: "home", offerte: "results", preferiti: "results", vicino: "nearby" };
@@ -478,8 +531,11 @@
   $("grid").addEventListener("click", (e) => {
     const f = e.target.closest(".fav"); if (!f) return;
     const id = f.dataset.fav;
-    state.fav.has(id) ? state.fav.delete(id) : state.fav.add(id);
-    store.set(FAV_KEY, [...state.fav]);
+    const item = state.all.find((x) => x.id === id);
+    if (state.fav.has(id)) { state.fav.delete(id); delete favData[id]; Reminders.cancel(id); }
+    else { state.fav.add(id); if (item) { favData[id] = { name: item.name, store: item.store, price: item.price, endsAt: item.endsAt || null }; Reminders.schedule(id, favData[id]); } }
+    store.set(FAV_KEY, [...state.fav]); store.set(FAVDATA_KEY, favData);
+    checkExpiring();
     const on = state.fav.has(id);
     f.classList.toggle("on", on); f.setAttribute("aria-pressed", on); f.setAttribute("aria-label", on ? "Togli dai preferiti" : "Aggiungi ai preferiti");
     $("favCount").textContent = state.fav.size || "";

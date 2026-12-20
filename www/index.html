@@ -21,7 +21,9 @@
       <span class="bub u1"></span><span class="bub u2"></span><span class="bub u3"></span>
       <span class="cf c1"></span><span class="cf c2"></span><span class="cf c3"></span><span class="cf c4"></span><span class="cf c5"></span><span class="cf c6"></span><span class="cf c7"></span><span class="cf c8"></span>
       <span class="spk k1">✦</span><span class="spk k2">✦</span><span class="spk k3">✦</span><span class="spk k4">✦</span>
-      <span class="emo e1">🌞</span><span class="emo e2">☁️</span><span class="emo e3">⭐</span><span class="emo e4">🍼</span><span class="emo e5">🧸</span>
+      <span class="cloud cl1"></span><span class="cloud cl2"></span>
+      <span class="emo e1">😎</span><span class="emo e2">☁️</span><span class="emo e3">⭐</span><span class="emo e4">🚂</span><span class="emo e5">🧸</span>
+      <span class="emo e6">☁️</span><span class="emo e7">🎈</span><span class="emo e8">🎈</span><span class="emo e9">⭐</span><span class="emo e10">🪀</span>
     </div>
     <div class="hero-top">
       <span id="homeStatus" class="pill" role="status">Caricamento…</span>
@@ -124,10 +126,15 @@
 </section>
 
 <nav class="tabs" aria-label="Sezioni">
-  <button class="tab" data-go="home" type="button"><span aria-hidden="true">🏠</span> Home</button>
-  <button class="tab" data-go="results" type="button"><span aria-hidden="true">🏷️</span> Offerte</button>
-  <button class="tab" data-go="fav" type="button"><span aria-hidden="true">💗</span> Preferiti <b id="favCount"></b></button>
+  <button class="tab" data-go="home" type="button"><span class="ti" aria-hidden="true">🏠</span><span>Home</span></button>
+  <button class="tab" data-go="fav" type="button"><span class="ti" aria-hidden="true">💗<b id="favCount"></b></span><span>Preferiti <i id="favAlert" class="alert" hidden>⏰ in scadenza</i></span></button>
 </nav>
+
+<div id="toast" class="toast" role="alert" hidden>
+  <div class="toast-head"><b id="toastTitle"></b><button id="toastClose" class="toast-x" type="button" aria-label="Chiudi">✕</button></div>
+  <ul id="toastList"></ul>
+  <button id="toastGo" class="toast-go" type="button">Vedi i preferiti</button>
+</div>
 
 <dialog id="cmp" class="cmp">
   <form method="dialog"><button class="cmp-x" aria-label="Chiudi">✕</button></form>

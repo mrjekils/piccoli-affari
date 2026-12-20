@@ -38,7 +38,7 @@ h1,h2,.toptitle,.logo{font-family:Fredoka,"Baloo 2",system-ui,sans-serif}
 .c7{right:12%;top:52%;background:#7b5cd6;--r:60deg}.c8{left:32%;top:8%;background:#ff4f86;--r:20deg}
 .spk{position:absolute;color:#fff;font-size:20px;opacity:.95}.k1{left:3%;top:36%}.k2{right:4%;top:20%}.k3{right:9%;top:45%;font-size:30px}.k4{right:17%;bottom:12%;font-size:14px}
 .emo{position:absolute;line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.12))}
-.e1{right:8%;top:10%;font-size:48px}.e2{right:3%;top:33%;font-size:42px}.e3{left:4%;top:62%;font-size:38px}.e4{left:10%;bottom:6%;font-size:34px;transform:rotate(-20deg)}.e5{right:14%;bottom:8%;font-size:30px}
+.e1{right:8%;top:10%;font-size:48px}.e2{right:3%;top:33%;font-size:42px}.e3{left:4%;top:62%;font-size:38px}.e4{left:10%;bottom:6%;font-size:34px;transform:rotate(-20deg)}.e5{right:11%;bottom:5%;font-size:38px}
 @media (max-width:1000px){.e3,.e4,.e5,.u1,.c3,.c4{display:none}.e1{top:9%;font-size:38px}.e2{display:none}.b1{opacity:.6}.b3{opacity:.7}}
 .hero-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .pill{background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 14px;font-size:13px;backdrop-filter:blur(4px);flex:0 1 auto}
@@ -211,3 +211,30 @@ h1,h2,.toptitle,.logo{font-family:Fredoka,"Baloo 2",system-ui,sans-serif}
 .pic .price{font-size:24px;font-weight:700}
 .badge-in{background:var(--deal);color:#fff;font-weight:700;font-size:13px;border-radius:10px;padding:2px 8px}
 .pic .cmp-sub{margin-top:4px}
+
+/* Barra in basso: solo Home e Preferiti, icone grandi */
+.tabs{justify-content:center}
+.tab{display:flex;flex-direction:column;align-items:center;gap:1px;max-width:220px;padding:6px 0;min-height:60px;font-size:14px}
+.tab .ti{position:relative;font-size:26px;line-height:1.1}
+.tab .ti b{position:absolute;top:-4px;right:-14px}
+.tab .alert{font-style:normal;font-size:11px;color:#c2410c;font-weight:700;margin-left:4px}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+/* Nuvole e decorazioni in più */
+.cloud{position:absolute;bottom:-26px;width:240px;height:70px;background:#fff4ec;border-radius:999px;opacity:.95}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff4ec;border-radius:50%}
+.cloud::before{width:110px;height:110px;left:30px;top:-50px}.cloud::after{width:80px;height:80px;left:120px;top:-32px}
+.cl1{left:-50px}.cl2{right:-40px;transform:scaleX(-1)}
+.e6{left:12%;top:8%;font-size:46px}.e7{right:4%;top:48%;font-size:40px}.e8{right:8.5%;top:52%;font-size:32px;filter:hue-rotate(200deg)}
+.e9{right:1.5%;bottom:30%;font-size:26px}.e10{right:5%;bottom:5%;font-size:32px}
+.e4{left:3%;bottom:6%;font-size:50px;transform:none}
+@media (max-width:1000px){.e6,.e7,.e8,.e9,.e10,.cloud{display:none}}
+.meta.ending{color:#c2410c;font-weight:700}
+/* Avviso preferiti in scadenza */
+.toast{position:fixed;z-index:20;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));
+  background:#fff;color:#2a2233;border-radius:18px;padding:14px 16px;box-shadow:0 16px 40px rgba(60,20,10,.28);border-left:6px solid #ff8a4c}
+.toast-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.toast-x{border:0;background:#f2f2f2;border-radius:50%;width:28px;height:28px;flex:none}
+.toast ul{list-style:none;margin:8px 0 10px;padding:0;max-height:40vh;overflow:auto}
+.toast li{display:flex;flex-direction:column;padding:6px 0;border-top:1px solid #f0e6da}
+.toast li span{font-size:13px;color:#716a7a}
+.toast-go{border:0;border-radius:999px;background:linear-gradient(180deg,#26b8a2,#139684);color:#fff;font-weight:700;padding:9px 16px}
