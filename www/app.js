@@ -4,6 +4,20 @@
   const CACHE_KEY = "pa.catalog.v1", FAV_KEY = "pa.favorites", FAVDATA_KEY = "pa.favdata", NOTIFIED_KEY = "pa.notified", LOC_KEY = "pa.location", FLY_KEY = "pa.flyers.v1";
   const PAGE = 48;
   const $ = (id) => document.getElementById(id);
+  // Archivio grande (catalogo e volantini): IndexedDB, perché localStorage ha poco spazio (circa 5 MB).
+  const big = (() => {
+    let dbp = null;
+    const db = () => dbp || (dbp = new Promise((ok, ko) => {
+      const r = indexedDB.open("piccoli-affari", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("kv");
+      r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error);
+    }));
+    const tx = (mode, fn) => db().then((d) => new Promise((ok, ko) => { const t = d.transaction("kv", mode); const q = fn(t.objectStore("kv")); t.oncomplete = () => ok(q && q.result); t.onerror = () => ko(t.error); }));
+    return {
+      get: (k) => tx("readonly", (o) => o.get(k)).catch(() => undefined),
+      set: (k, v) => tx("readwrite", (o) => o.put(v, k)).catch((e) => console.warn("Salvataggio non riuscito", e)),
+    };
+  })();
   const store = {
     get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
     set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* spazio pieno */ } },
@@ -152,7 +166,7 @@
     }
     throw lastErr;
   }
-  let base = null, flyers = store.get(FLY_KEY, null), srvFlyers = store.get("pa.srvflyers.v1", null);
+  let base = null, flyers = null, srvFlyers = null;
   // Volantini letti dal server (tutta Italia) + quelli letti dall'app per la zona scelta, senza doppioni.
   async function fetchServerFlyers() {
     for (const url of [CFG.flyersUrl, "flyers.json"].filter(Boolean)) {
@@ -162,7 +176,7 @@
         if (!r.ok) continue;
         const j = await r.json();
         if (!Array.isArray(j.products)) continue;
-        if (!srvFlyers || !srvFlyers.at || Date.parse(j.at) >= Date.parse(srvFlyers.at)) { srvFlyers = j; store.set("pa.srvflyers.v1", j); }
+        if (!srvFlyers || !srvFlyers.at || Date.parse(j.at) >= Date.parse(srvFlyers.at)) { srvFlyers = j; big.set("pa.srvflyers.v1", j); }
         return;
       } catch { /* si riprova con il file incluso nell'app */ }
     }
@@ -182,7 +196,7 @@
     const st = $("homeStatus");
     try {
       const res = await P.collect(state.loc, (d, t) => { st.textContent = `Leggo i volantini dei negozi… ${d}/${t}`; });
-      if (res) { flyers = res; store.set(FLY_KEY, res); }
+      if (res) { flyers = res; big.set(FLY_KEY, res); }
     } catch { /* volantini non raggiungibili: restano gli ultimi letti */ }
     flyersBusy = false;
     try { rebuild(); setStatus(); } catch (err) { console.error("Errore nel mostrare i volantini", err); }
@@ -199,7 +213,7 @@
     await srv;
     if (json) {
       if (!base || !json.updatedAt || !base.updatedAt || Date.parse(json.updatedAt) >= Date.parse(base.updatedAt)) {
-        base = json; store.set(CACHE_KEY, json);
+        base = json; big.set(CACHE_KEY, json);
       }
       // Un errore nel disegnare la pagina non deve sembrare un aggiornamento fallito.
       try { rebuild(); } catch (err) { console.error("Errore nel mostrare le offerte", err); }
@@ -496,6 +510,9 @@
     // aggiorna le date dei preferiti con quelle del catalogo più recente
     for (const id of state.fav) { const p = state.all.find((x) => x.id === id); if (p) favData[id] = { name: p.name, store: p.store, price: p.price, endsAt: p.endsAt || null }; }
     for (const id of Object.keys(favData)) if (!state.fav.has(id)) delete favData[id];
+    // i preferiti scaduti da più di 3 giorni si tolgono da soli
+    for (const id of [...state.fav]) { const f = favData[id]; if (f && f.endsAt && daysLeft(f.endsAt) < -3) { state.fav.delete(id); delete favData[id]; } }
+    store.set(FAV_KEY, [...state.fav]);
     store.set(FAVDATA_KEY, favData);
     const soon = [...state.fav].map((id) => [id, favData[id]]).filter(([, f]) => f && f.endsAt && daysLeft(f.endsAt) >= 0 && daysLeft(f.endsAt) <= 1);
     $("favCount").textContent = state.fav.size || "";
@@ -605,9 +622,14 @@
 
   /* ---------- Avvio: offerte salvate subito, poi aggiornamento ---------- */
   if (state.loc) $("cityQ").placeholder = "Cambia paese";
-  base = store.get(CACHE_KEY, null);
-  if (base) { try { rebuild(); } catch { base = null; } }
   route();
-  if (state.loc) updateLocal();
-  refresh();
+  (async () => {
+    // Dati salvati: prima da IndexedDB; le versioni vecchie li tenevano in localStorage (si spostano una volta sola).
+    const legacy = (k) => { const v = store.get(k, null); try { localStorage.removeItem(k); } catch {} if (v) big.set(k, v); return v; };
+    [base, flyers, srvFlyers] = await Promise.all([CACHE_KEY, FLY_KEY, "pa.srvflyers.v1"].map(async (k) => (await big.get(k)) || legacy(k)));
+    if (base) { try { rebuild(); } catch { base = null; } }
+    refresh();
+    // Se l'app resta aperta a lungo, le offerte si aggiornano da sole ogni 6 ore.
+    setInterval(() => { if (!document.hidden) refresh(); }, 6 * 36e5);
+  })();
 }

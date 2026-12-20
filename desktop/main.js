@@ -32,6 +32,10 @@ function createWindow() {
   win.loadURL("app://local/index.html");
 }
 
+// Una sola finestra: se l'app è già aperta, la si porta in primo piano.
+if (!app.requestSingleInstanceLock()) app.quit();
+app.on("second-instance", () => { const w = BrowserWindow.getAllWindows()[0]; if (w) { if (w.isMinimized()) w.restore(); w.focus(); } });
+
 app.whenReady().then(() => {
   protocol.handle("app", (req) => {
     const rel = decodeURIComponent(new URL(req.url).pathname).replace(/^\/+/, "") || "index.html";
