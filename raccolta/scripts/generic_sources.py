@@ -10,6 +10,16 @@ SHOPS = [
   'collection_prefix': 'articoli-per-l-infanzia', 'group': 'Solo online', 'note': 'Farmacia online, reparto infanzia.'},
  {'name': 'Babylandia', 'type': 'shopify', 'base': 'https://babylandia.shop', 'channel': 'online', 'fallback': 'Passeggini e viaggio',
   'collections': ['all'], 'group': 'Infanzia', 'note': 'Negozio online di prima infanzia.'},
+ {'name': 'Trudi', 'type': 'woo', 'base': 'https://www.trudi.com', 'channel': 'online', 'fallback': 'Giochi', 'group': 'Infanzia',
+  'note': 'Negozio ufficiale online di peluche e giochi Trudi.'},
+ {'name': 'Mister Toys', 'type': 'prestashop', 'channel': 'online', 'fallback': 'Giochi', 'group': 'Giocattoli',
+  'note': 'Negozio online di giocattoli.', 'item': 'js-product-miniature', 'pages': ['https://www.mistertoysmegastore.com/offerte']},
+ {'name': 'Infanzia Store', 'type': 'prestashop', 'channel': 'online', 'fallback': 'Passeggini e viaggio', 'group': 'Infanzia',
+  'note': 'Negozio online di prima infanzia.', 'item': 'class="product-container"',
+  'pages': ['https://www.infanziastore.it/riduzione-prezzi'] + [f'https://www.infanziastore.it/riduzione-prezzi?p={i}' for i in range(2, 6)]},
+ {'name': 'Baby Shop Italia', 'type': 'prestashop', 'channel': 'online', 'fallback': 'Passeggini e viaggio', 'group': 'Infanzia',
+  'note': 'Negozio online di prima infanzia.', 'item': 'js-product-miniature',
+  'pages': [f'https://babyshopitalia.it/{c}{q}' for c in ['saldi', 'promo', 'offerte-fine-serie-prima-infanzia'] for q in ['', '?page=2', '?page=3']]},
  {'name': 'La Culla', 'type': 'html', 'channel': 'online', 'fallback': 'Passeggini e viaggio', 'group': 'Infanzia',
   'note': 'Negozio di prima infanzia con vendita online.', 'link': r'https://www\.laculla\.com/[^"]+/\d+-[^"/]+/',
   'pages': ['https://www.laculla.com/promozioni/']},
@@ -127,7 +137,45 @@ def collect_generic(get, classify, now):
    for r in rows: out[r['id']] = r
   return list(out.values())
 
- readers = {'shopify': shopify, 'jsonld': jsonld, 'html': htmlcards}
+ # WooCommerce: elenco pubblico dei prodotti in offerta (Store API)
+ def woo(shop):
+  out = {}
+  for page in range(1, 11):
+   data = json.loads(get(f"{shop['base']}/wp-json/wc/store/v1/products?on_sale=true&per_page=100&page={page}"))
+   for p in data:
+    pr = p.get('prices') or {}; d = 10 ** int(pr.get('currency_minor_unit', 2))
+    if not p.get('is_in_stock', True): continue
+    img = ((p.get('images') or [{}])[0] or {}).get('src', '')
+    r = row(shop, p.get('name', ''), _f(pr.get('price')) and _f(pr.get('price')) / d, _f(pr.get('regular_price')) and _f(pr.get('regular_price')) / d, p.get('permalink', ''), img)
+    if r: out[r['id']] = r
+   if len(data) < 100: break
+  return list(out.values())
+
+ # PrestaShop: schede prodotto con prezzo pieno ("regular-price"/"old-price") e prezzo scontato
+ PRICE = re.compile(r'class="([^"]*price[^"]*)"[^>]*>\s*(?:<[^>]+>\s*)*(?:€\s*)?(\d{1,4}(?:\.\d{3})*,\d{2})', re.I)
+ OLDP = re.compile(r'class="[^"]*(?:regular-price|old-price)[^"]*"[^>]*>\s*(?:€\s*)?(\d{1,4}(?:\.\d{3})*,\d{2})', re.I)
+ def prestashop(shop):
+  def page(u):
+   raw = get(u); rows = []
+   parts = raw.split(shop['item'])[1:]
+   for chunk in parts:
+    chunk = chunk[:15000]
+    a = re.search(r'<a\s[^>]*href="(https?://[^"#]+)[^"]*"[^>]*title="([^"]{6,})"', chunk) or re.search(r'<a\s[^>]*href="(https?://[^"#]+)[^"]*"[^>]*>\s*([^<]{6,})</a>', chunk)
+    if not a: continue
+    o = OLDP.search(chunk); old = num(o[1]) if o else None; cur = None
+    if old:
+     cur = next((num(v) for cls, v in PRICE.findall(chunk) if not re.search(r'regular|old|discount|percent|reduction|unit', cls) and num(v) < old), None)
+    img = re.search(r'<img[^>]+(?:data-src|src)="(https?://[^"]+)"', chunk)
+    if old and cur:
+     r = row(shop, html.unescape(a[2]).strip(), cur, old, html.unescape(a[1]), img[1] if img else '')
+     if r: rows.append(r)
+   return rows
+  out = {}
+  for rows in map(lambda u: _safe(shop, page, u), shop['pages']):
+   for r in rows: out[r['id']] = r
+  return list(out.values())
+
+ readers = {'shopify': shopify, 'jsonld': jsonld, 'html': htmlcards, 'woo': woo, 'prestashop': prestashop}
  def run(shop):
   try:
    rows = readers[shop['type']](shop)
