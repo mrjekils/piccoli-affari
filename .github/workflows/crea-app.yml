@@ -18,6 +18,7 @@ jobs:
         run: |
           rm -rf desktop/www && cp -r www desktop/www
           cp raccolta/dist/catalog.json desktop/www/catalog.json
+          cp raccolta/dist/flyers.json desktop/www/flyers.json || true
       - name: Crea l'installer
         working-directory: desktop
         run: |
@@ -42,6 +43,7 @@ jobs:
         run: |
           rm -rf android-app/www && cp -r www android-app/www
           cp raccolta/dist/catalog.json android-app/www/catalog.json
+          cp raccolta/dist/flyers.json android-app/www/flyers.json || true
       - name: Crea l'APK
         working-directory: android-app
         run: |

@@ -138,10 +138,25 @@
     }
     throw lastErr;
   }
-  let base = null, flyers = store.get(FLY_KEY, null);
+  let base = null, flyers = store.get(FLY_KEY, null), srvFlyers = store.get("pa.srvflyers.v1", null);
+  // Volantini letti dal server (tutta Italia) + quelli letti dall'app per la zona scelta, senza doppioni.
+  async function fetchServerFlyers() {
+    for (const url of [CFG.flyersUrl, "flyers.json"].filter(Boolean)) {
+      try {
+        const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 20000);
+        const r = await fetch(url + "?t=" + Date.now(), { signal: ctrl.signal, cache: "no-store" }); clearTimeout(timer);
+        if (!r.ok) continue;
+        const j = await r.json();
+        if (!Array.isArray(j.products)) continue;
+        if (!srvFlyers || !srvFlyers.at || Date.parse(j.at) >= Date.parse(srvFlyers.at)) { srvFlyers = j; store.set("pa.srvflyers.v1", j); }
+        return;
+      } catch { /* si riprova con il file incluso nell'app */ }
+    }
+  }
   function rebuild() {
     if (!base) return;
-    const extra = (flyers && flyers.products) || [];
+    const seen = new Set(), extra = [];
+    for (const p of [...((flyers && flyers.products) || []), ...((srvFlyers && srvFlyers.products) || [])]) if (!seen.has(p.id)) { seen.add(p.id); extra.push(p); }
     apply(prepare({ ...base, products: base.products.concat(extra) }));
   }
   let flyersBusy = false;
@@ -164,15 +179,17 @@
     if (btn.disabled) return;
     btn.disabled = true; btn.classList.add("busy"); btn.querySelector(".label").textContent = "Aggiorno…";
     let json = null;
+    const srv = fetchServerFlyers();
     try { json = await fetchCatalog(); }
     catch { setStatus(navigator.onLine === false ? "Sei offline." : "Aggiornamento non riuscito."); }
+    await srv;
     if (json) {
       if (!base || !json.updatedAt || !base.updatedAt || Date.parse(json.updatedAt) >= Date.parse(base.updatedAt)) {
         base = json; store.set(CACHE_KEY, json);
       }
       // Un errore nel disegnare la pagina non deve sembrare un aggiornamento fallito.
       try { rebuild(); } catch (err) { console.error("Errore nel mostrare le offerte", err); }
-    }
+    } else if (base) { try { rebuild(); setStatus(navigator.onLine === false ? "Sei offline." : "Aggiornamento non riuscito."); } catch {} }
     // Il catalogo è pronto: il pulsante torna subito disponibile, i volantini si leggono in sottofondo.
     btn.disabled = false; btn.classList.remove("busy"); btn.querySelector(".label").textContent = "Aggiorna";
     refreshFlyers(manual);

@@ -80,5 +80,5 @@ window.PAFlyers = (() => {
     if (!ok) throw new Error("Volantini non raggiungibili");
     return { at: new Date().toISOString(), city, products: [...found.values()] };
   }
-  return { collect, native };
+  return { collect, native, parse, KEYWORDS, CITIES };
 })();
