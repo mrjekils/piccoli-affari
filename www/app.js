@@ -66,9 +66,11 @@
     if (state.loc && state.stores.length) matchStores();
     applyVisible();
   }
-  // Offerte visibili: con un paese scelto, solo quelle dei negozi presenti in zona (più quelle dei negozi online).
+  // Offerte visibili: con un paese scelto, solo quelle dei volantini dei negozi presenti in zona (niente negozi online).
   function applyVisible() {
-    state.products = state.local ? state.all.filter((p) => p.ch === "online" || state.local.has(p.store)) : state.all;
+    state.products = state.loc ? state.all.filter((p) => p.ch === "volantino" && state.local && state.local.has(p.store)) : state.all;
+    $("channel").hidden = !!state.loc;
+    if (state.loc) state.ch = "";
     buildTiles(); buildFilters(); if (view === "results") render(); if (view === "nearby") renderStores();
     setStatus(); placeUI();
   }
@@ -76,7 +78,7 @@
   const GENERIC = new Set(["farmacia", "parafarmacia", "supermercato", "market", "minimarket", "alimentari", "tabacchi", "negozio", "store", "discount"]);
   const same = (a, b) => !!a && !!b && (a === b || (b.length >= 4 && !GENERIC.has(b) && a.includes(b)) || (a.length >= 4 && !GENERIC.has(a) && b.includes(a)));
   function matchStores() {
-    const names = [...new Set(state.all.filter((p) => p.ch !== "online").map((p) => p.store))].map((n) => [n, squash(n)]);
+    const names = [...new Set(state.all.filter((p) => p.ch === "volantino").map((p) => p.store))].map((n) => [n, squash(n)]);
     for (const s of state.stores) {
       const keys = [squash(s.chain || ""), squash(s.name)];
       s.offers = names.filter(([, k]) => keys.some((x) => same(k, x))).map(([n]) => n);
@@ -114,8 +116,8 @@
   }
   function setStatus(error) {
     const it = (x) => x.toLocaleString("it-IT", { useGrouping: "always" });
-    const fis = state.products.filter((p) => p.ch !== "online").length, onl = state.products.length - fis;
-    const txt = state.loc ? `${it(fis)} offerte nei negozi di ${state.loc.name} · ${it(onl)} online` : `${it(state.products.length)} offerte`;
+    const n = state.products.length;
+    const txt = state.loc ? `${it(n)} ${n === 1 ? "offerta" : "offerte"} a volantino vicino a ${state.loc.name}` : `${it(n)} offerte`;
     $("homeStatus").textContent = error ? `${error} Offerte del ${ago(state.updatedAt)}` : `${txt} · aggiornate ${ago(state.updatedAt)}`;
   }
   async function fetchCatalog() {
@@ -146,7 +148,7 @@
     const P = window.PAFlyers;
     if (!P || !P.native() || flyersBusy) return;
     if (!force && flyers && Date.now() - Date.parse(flyers.at) < 6 * 36e5) return;
-    flyersBusy = true;
+    flyersBusy = true; if (state.loc) buildTiles();
     const st = $("homeStatus");
     try {
       const res = await P.collect(state.loc, (d, t) => { st.textContent = `Leggo i volantini dei negozi… ${d}/${t}`; });
@@ -178,7 +180,7 @@
   /* ---------- Home ---------- */
   function catCounts() {
     const m = new Map();
-    for (const p of state.products) if (!state.loc || p.ch !== "online") m.set(p.category, (m.get(p.category) || 0) + 1);
+    for (const p of state.products) m.set(p.category, (m.get(p.category) || 0) + 1);
     return [...m].sort((a, b) => b[1] - a[1]);
   }
   // Disegno del passeggino (non esiste un'emoji adatta).
@@ -198,9 +200,10 @@
   function buildTiles() {
     const box = $("catTiles");
     const counts = catCounts();
-    if (!counts.length && state.loc && state.all.length) {
-      const p = el("p", "note-empty", `Per ora nessuna offerta nei negozi entro ${state.radius} km da ${state.loc.name}. Aumenta la distanza qui sopra, oppure guarda le offerte dei negozi online.`);
-      const b = el("button", "btn sun", "🌐 Offerte dei negozi online"); b.type = "button"; b.addEventListener("click", () => openResults({ ch: "online" }));
+    if (!counts.length && state.loc) {
+      const reading = flyersBusy ? "Sto leggendo i volantini della zona, attendi qualche secondo. " : "";
+      const p = el("p", "note-empty", `${reading}Per ora nessuna offerta a volantino nei negozi entro ${state.radius} km da ${state.loc.name}. Prova ad aumentare la distanza qui sopra.`);
+      const b = el("button", "btn sun", "🇮🇹 Torna a tutta Italia"); b.type = "button"; b.addEventListener("click", () => $("placeClear").click());
       box.replaceChildren(p, b); return;
     }
     box.replaceChildren(...counts.map(([c, n]) => {
