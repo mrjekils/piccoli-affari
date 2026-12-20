@@ -27,7 +27,7 @@
   const state = {
     products: [], updatedAt: null, cat: "", q: "", store: "", ch: "", sort: "discount", onlyDeals: false,
     favOnly: false, shown: 0, list: [], fav: new Set(store.get(FAV_KEY, [])),
-    loc: store.get(LOC_KEY, null), radius: store.get("pa.radius", 10), local: null, all: [], storeSet: null, nearShown: [], kind: "", stores: [], places: null,
+    loc: null, // all'avvio si parte sempre da tutta Italia radius: store.get("pa.radius", 10), local: null, all: [], storeSet: null, nearShown: [], kind: "", stores: [], places: null,
   };
 
   // Alcuni testi delle fonti arrivano con la codifica rovinata (es. "TigotÃ ").
@@ -236,7 +236,7 @@
     const list = [];
     for (const p of state.products) {
       if ((state.favOnly && !state.fav.has(p.id)) || (state.cat && p.category !== state.cat) ||
-        (state.store && p.store !== state.store) || (state.storeSet && !state.storeSet.has(p.store)) || (state.ch && p.ch !== state.ch) ||
+        (state.store && p.store !== state.store) || (state.storeSet && !state.storeSet.has(p.store)) || (state.ch && (state.ch === "online" ? p.ch === "volantino" : p.ch !== state.ch)) ||
         (state.onlyDeals && !(p.d > 0))) continue;
       const sc = PASearch.score(p, qt);
       if (sc > 0) { p.sc = sc; list.push(p); }
@@ -251,6 +251,8 @@
     for (const p of list) { const k = p.g || p.id; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
     return [...groups.values()].map((items) => items.sort((a, b) => a.price - b.price));
   }
+  // Sulle schede: "Volantino" per gli articoli del volantino, "Online" per tutto il resto (offerte lette dai siti dei negozi).
+  const kindLabel = (p) => p.ch === "volantino" ? "📰 Volantino" : "🌐 Online";
   function card(items) {
     const p = items[0];
     const c = el("article", "card");
@@ -265,7 +267,7 @@
     const pr = el("div", "prices"); pr.append(el("span", "price", eur.format(p.price)));
     if (p.d > 0) pr.append(el("span", "old", eur.format(p.oldPrice)));
     const meta = el("div", "meta");
-    meta.append(el("span", "store", p.store), el("span", "kind", { online: "🌐 Online", volantino: "📰 Volantino", fisico: "🏬 Negozio" }[p.ch]));
+    meta.append(el("span", "store", p.store), el("span", "kind " + (p.ch === "volantino" ? "vol" : "onl"), kindLabel(p)));
     body.append(el("div", "name", p.name), pr, meta);
     const shops = new Set(items.map((x) => x.store));
     if (shops.size > 1) {
@@ -288,7 +290,7 @@
     list.replaceChildren(...items.map((x) => {
       const li = el("li"), a = el("a");
       a.href = /^https:\/\//.test(x.sourceUrl || "") ? x.sourceUrl : "#"; a.target = "_blank"; a.rel = "noopener noreferrer";
-      const left = el("span", "cmp-shop"); left.append(el("b", null, x.store), el("small", null, { online: "🌐 Online", volantino: "📰 Volantino", fisico: "🏬 Negozio" }[x.ch]));
+      const left = el("span", "cmp-shop"); left.append(el("b", null, x.store), el("small", null, kindLabel(x)));
       const right = el("span", "cmp-price", eur.format(x.price));
       if (x.d > 0) right.append(el("small", "old", eur.format(x.oldPrice)));
       a.append(left, right); li.append(a); return li;
@@ -316,7 +318,7 @@
     $("more").hidden = state.shown >= state.list.length;
   }
   function openResults(opts = {}) {
-    Object.assign(state, { cat: "", q: "", store: "", storeSet: null, ch: state.loc ? (state.products.some((p) => p.ch === "volantino") ? "volantino" : "fisico") : "", onlyDeals: false, favOnly: false }, opts);
+    Object.assign(state, { cat: "", q: "", store: "", storeSet: null, ch: state.loc && state.products.some((p) => p.ch === "volantino") ? "volantino" : "", onlyDeals: false, favOnly: false }, opts);
     go(state.favOnly ? "preferiti" : "offerte");
   }
 
