@@ -134,16 +134,19 @@
     const extra = (flyers && flyers.products) || [];
     apply(prepare({ ...base, products: base.products.concat(extra) }));
   }
+  let flyersBusy = false;
   async function refreshFlyers(force) {
     const P = window.PAFlyers;
-    if (!P || !P.native()) return;
+    if (!P || !P.native() || flyersBusy) return;
     if (!force && flyers && Date.now() - Date.parse(flyers.at) < 6 * 36e5) return;
+    flyersBusy = true;
     const st = $("homeStatus");
     try {
       const res = await P.collect(state.loc, (d, t) => { st.textContent = `Leggo i volantini dei negozi… ${d}/${t}`; });
       if (res) { flyers = res; store.set(FLY_KEY, res); }
     } catch { /* volantini non raggiungibili: restano gli ultimi letti */ }
-    rebuild();
+    flyersBusy = false;
+    rebuild(); setStatus();
   }
   async function refresh(e) {
     const manual = !!e;
@@ -159,9 +162,9 @@
     } catch {
       setStatus(navigator.onLine === false ? "Sei offline." : "Aggiornamento non riuscito.");
     }
-    try { await refreshFlyers(manual); } finally {
-      btn.disabled = false; btn.classList.remove("busy"); btn.querySelector(".label").textContent = "Aggiorna";
-    }
+    // Il catalogo è pronto: il pulsante torna subito disponibile, i volantini si leggono in sottofondo.
+    btn.disabled = false; btn.classList.remove("busy"); btn.querySelector(".label").textContent = "Aggiorna";
+    refreshFlyers(manual);
   }
 
   /* ---------- Home ---------- */
@@ -341,7 +344,15 @@
     if (!cityMatches.length) list.replaceChildren(el("li", null, "Nessun comune trovato"));
     list.hidden = false;
   }
+  async function searchCity() {
+    clearTimeout(cTimer);
+    const sel = citySel;
+    if (sel < 0 || !cityMatches[sel]) await suggestCities();
+    if (cityMatches.length) pickCity(sel >= 0 && cityMatches[sel] ? sel : 0);
+    else $("gpsMsg").textContent = $("cityQ").value.trim().length < 2 ? "Scrivi almeno due lettere del comune." : "Comune non trovato: controlla come è scritto.";
+  }
   function pickCity(i) {
+    $("gpsMsg").textContent = "";
     const p = cityMatches[i]; if (!p) return;
     $("cityList").hidden = true; $("cityQ").value = p.n;
     setLocation({ name: p.n, lat: p.la, lon: p.lo });
@@ -397,7 +408,7 @@
   });
   new IntersectionObserver((es) => { if (es[0].isIntersecting && state.shown < state.list.length) more(); }, { rootMargin: "600px" }).observe($("more"));
 
-  if (window.paDesktop) { $("useGps").hidden = true; document.querySelector(".or").hidden = true; } // su Windows si sceglie il comune
+  if (window.paDesktop) $("useGps").hidden = true; // su Windows si sceglie il comune
   $("useGps").addEventListener("click", () => {
     const msg = $("gpsMsg");
     if (!navigator.geolocation) { msg.textContent = "Posizione non disponibile: scrivi il tuo comune."; return; }
@@ -408,13 +419,14 @@
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 6e5 });
   });
   let cTimer;
+  $("cityGo").addEventListener("click", searchCity);
   $("cityQ").addEventListener("input", () => { clearTimeout(cTimer); cTimer = setTimeout(suggestCities, 120); });
   $("cityQ").addEventListener("keydown", (e) => {
     const items = [...$("cityList").children];
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault(); citySel = Math.max(0, Math.min(cityMatches.length - 1, citySel + (e.key === "ArrowDown" ? 1 : -1)));
       items.forEach((li, i) => li.classList.toggle("sel", i === citySel));
-    } else if (e.key === "Enter") { e.preventDefault(); pickCity(citySel >= 0 ? citySel : 0); }
+    } else if (e.key === "Enter") { e.preventDefault(); searchCity(); }
     else if (e.key === "Escape") $("cityList").hidden = true;
   });
   $("cityList").addEventListener("click", (e) => { const li = e.target.closest("li[data-i]"); if (li) pickCity(+li.dataset.i); });

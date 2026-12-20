@@ -13,11 +13,12 @@ window.PAFlyers = (() => {
   const KIDS = /bimb|bamb|baby|neonat|infanzia|pannolin|omogeneizz|latte|pastin|biberon|ciucc|passeggin|seggiol|culla|lettin|gioc|lego|peluche|bambol|puzzle|plasmon|mellin|pampers|huggies|chicco|mustela|fissan|nidina|humana|aptamil|hipp|kids|junior|salviett|giocattol|pupazz|disney|frozen|paw patrol|peppa|bluey|barbie|playmobil/i;
 
   const native = () => !!(window.paFetch || window.Capacitor?.isNativePlatform?.());
+  const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
   async function getText(url) {
-    if (window.paFetch) return window.paFetch(url);            // Windows (Electron)
-    const r = await fetch(url, { headers: { "Accept-Language": "it-IT,it;q=0.9" } }); // Android: fetch nativo di Capacitor
+    if (window.paFetch) return withTimeout(window.paFetch(url), 12000);            // Windows (Electron)
+    const r = await withTimeout(fetch(url, { headers: { "Accept-Language": "it-IT,it;q=0.9" } }), 12000); // Android: fetch nativo di Capacitor
     if (!r.ok) throw new Error("HTTP " + r.status);
-    return r.text();
+    return withTimeout(r.text(), 12000);
   }
   const num = (v) => { const d = (v && v.digits) || ""; const n = parseFloat(d.includes(",") ? d.replace(/\./g, "").replace(",", ".") : d); return isFinite(n) ? n : null; };
   const clean = (s) => { const t = document.createElement("textarea"); t.innerHTML = String(s || ""); return t.value.replace(/\s+/g, " ").trim(); };
@@ -65,8 +66,9 @@ window.PAFlyers = (() => {
     const city = nearestCity(loc);
     const jobs = KEYWORDS.flatMap((k) => [["", k], ...(city ? [[city, k]] : [])]);
     const found = new Map(); let done = 0, ok = 0;
+    const deadline = Date.now() + 90000; // al massimo un minuto e mezzo
     const worker = async () => {
-      while (jobs.length) {
+      while (jobs.length && Date.now() < deadline) {
         const [c, k] = jobs.shift();
         try { const raw = await getText(`https://www.promoqui.it/${c ? c + "/" : ""}offerte/${k}`); ok++; for (const p of parse(raw, k, c)) if (!found.has(p.id)) found.set(p.id, p); }
         catch { /* pagina non disponibile */ }
